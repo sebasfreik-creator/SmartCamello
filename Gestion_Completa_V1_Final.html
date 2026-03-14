@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0A0C10">
+<title>Gestion Completa V1</title>
+<script>
+// Polyfill check — if browser is too old, show message
+(function(){
+  try {
+    // Test optional chaining and const
+    const t = {}; const r = t?.x;
+    // Test async/await support
+    new Function('return async function(){}')();
+  } catch(e) {
+    document.addEventListener('DOMContentLoaded', function(){
+      document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:Arial;background:#0A0C10;color:#F0F4FC;min-height:100vh"><h2 style="color:#FFB800">Gestion Completa V1</h2><p style="margin-top:20px;color:#8B949E">Tu navegador es muy antiguo.<br>Por favor actualiza Chrome o instala la ultima version de Samsung Internet.</p><p style="margin-top:20px"><a href="https://play.google.com/store/apps/details?id=com.android.chrome" style="color:#FF6B35">Descargar Chrome</a></p></div>';
+    });
+  }
+})();
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08090C;--card:#0F1116;--panel:#161A22;--border:#222730;
+  --gold:#FFB800;--orange:#FF6B35;--green:#00E676;--red:#FF4757;
+  --cyan:#00D4FF;--purple:#B06EFF;--white:#F0F4FC;--muted:#5A6070;
+  --inp:#0A1525;--win:#0D2818;--lose:#2D1117;
+}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:-30%;left:-10%;width:65vw;height:65vw;
+  background:radial-gradient(ellipse,rgba(255,184,0,.06) 0%,transparent 65%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-30%;right:-10%;width:65vw;height:65vw;
+  background:radial-gradient(ellipse,rgba(0,212,255,.05) 0%,transparent 65%);pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:24px 14px 80px}
+
+/* HEADER */
+.hdr{text-align:center;padding:32px 0 26px}
+.badge{display:inline-block;background:rgba(255,184,0,.1);border:1px solid rgba(255,184,0,.25);
+  color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px;padding:5px 16px;
+  border-radius:20px;margin-bottom:16px;text-transform:uppercase}
+.hdr h1{font-family:'Syne',sans-serif;font-size:clamp(28px,5vw,48px);font-weight:800;line-height:1.05;
+  margin-bottom:10px;
+  background:linear-gradient(135deg,var(--white) 0%,var(--gold) 55%,var(--orange) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr p{color:var(--muted);font-size:14px;max-width:520px;margin:0 auto}
+
+/* NAV TABS */
+.nav{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;justify-content:center}
+.nav-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);
+  border-radius:24px;padding:9px 18px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .25s;display:flex;align-items:center;gap:7px}
+.nav-btn .nb{width:20px;height:20px;border-radius:50%;background:var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.nav-btn.active{border-color:var(--orange);color:var(--orange);background:rgba(255,107,53,.08)}
+.nav-btn.active .nb{background:var(--orange);color:#fff}
+
+/* SECTION */
+.sec-lbl{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.sec-lbl .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:18px}
+.tab-content{display:none}.tab-content.active{display:block}
+
+/* ASSET TABS */
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cat-tab{background:var(--panel);border:1px solid var(--border);color:var(--muted);
+  border-radius:8px;padding:6px 13px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.cat-tab.active,.cat-tab:hover{background:rgba(255,107,53,.12);border-color:var(--orange);color:var(--orange)}
+/* new category tabs */
+.ctab{background:var(--panel);border:1px solid var(--border);color:var(--muted);
+  border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .2s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ctab:hover{border-color:var(--muted);color:var(--white)}
+.ctab.active{background:rgba(255,107,53,.12);border-color:var(--orange);color:var(--orange)}
+.ctab-n{background:rgba(255,255,255,.08);border-radius:8px;padding:1px 6px;font-size:10px;font-weight:800}
+.ctab.active .ctab-n{background:rgba(255,107,53,.2);color:var(--orange)}
+/* search focus glow */
+#assetSearch:focus{border-color:var(--cyan)!important;box-shadow:0 0 0 3px rgba(0,212,255,.12)}
+/* custom scrollbar */
+#assetGrid::-webkit-scrollbar{width:5px}
+#assetGrid::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+/* ASSET GRID — TradingView style cards */
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.asset-btn{
+  background:var(--panel);border:1px solid var(--border);border-radius:13px;
+  padding:0;cursor:pointer;transition:all .2s;text-align:left;
+  overflow:hidden;position:relative;
+}
+.asset-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.asset-btn.selected{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+/* top accent bar */
+.asset-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ab-color,var(--border));transition:background .3s}
+.asset-btn.up-card::before{background:var(--green)}
+.asset-btn.dn-card::before{background:var(--red)}
+.asset-btn.selected::before{background:var(--orange)}
+/* inner layout */
+.ab-top{display:flex;align-items:center;justify-content:space-between;padding:10px 11px 4px}
+.ab-left{display:flex;align-items:center;gap:7px}
+.ab-em{font-size:18px;line-height:1}
+.ab-name{font-size:11px;font-weight:800;color:var(--white);line-height:1.2}
+.ab-id{font-size:9px;color:var(--muted);font-weight:600;margin-top:1px}
+.ab-chg{
+  font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;
+  white-space:nowrap;flex-shrink:0;
+}
+.ab-chg.up{background:rgba(0,230,118,.15);color:var(--green)}
+.ab-chg.dn{background:rgba(255,71,87,.15);color:var(--red)}
+.ab-chg.cl{background:rgba(90,96,112,.15);color:var(--muted)}
+/* sparkline mini chart */
+.ab-spark{padding:0 8px 4px;height:36px}
+.ab-spark canvas{width:100%!important;height:36px!important}
+/* price row */
+.ab-bottom{padding:4px 11px 10px;display:flex;align-items:baseline;justify-content:space-between}
+.ab-price{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--white);line-height:1}
+.ab-vol{font-size:9px;color:var(--muted);margin-top:1px}
+/* closed state */
+.asset-btn.closed{opacity:.5;filter:grayscale(.5)}
+.asset-btn.closed .ab-price{color:var(--muted)!important}
+
+/* CALC GRID */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+@media(max-width:600px){.calc-grid{grid-template-columns:1fr}}
+.inp-group{margin-bottom:14px}.inp-group:last-child{margin-bottom:0}
+.inp-lbl{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.inp-lbl span{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.inp-lbl .hint{font-size:10px;color:var(--muted);background:var(--panel);padding:2px 8px;border-radius:10px;font-weight:400;text-transform:none;letter-spacing:0}
+.inp-wrap{position:relative}
+.inp-pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-weight:600;pointer-events:none}
+.inp{width:100%;background:var(--inp);border:1.5px solid var(--border);border-radius:12px;
+  color:var(--cyan);font-family:'Syne',sans-serif;font-size:17px;font-weight:700;
+  padding:13px 13px 13px 30px;outline:none;transition:border-color .2s;-moz-appearance:textfield}
+.inp::-webkit-outer-spin-button,.inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.inp:focus{border-color:var(--cyan)}
+.inp.sl{color:var(--red)}.inp.sl:focus{border-color:var(--red)}
+.inp.tp{color:var(--green)}.inp.tp:focus{border-color:var(--green)}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:8px}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:4px;
+  background:linear-gradient(to right,var(--orange) 0%,var(--orange) var(--val,10%),var(--border) var(--val,10%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--orange);border:2px solid var(--card);cursor:pointer;box-shadow:0 0 8px rgba(255,107,53,.5)}
+.slider-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--orange);min-width:46px;text-align:right}
+
+/* SEMAFORO */
+.sema{border-radius:18px;padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:16px;
+  border:1px solid var(--border);background:var(--card);transition:all .4s}
+.sema.good{border-color:var(--green);background:rgba(0,230,118,.06)}
+.sema.ok{border-color:var(--gold);background:rgba(255,184,0,.06)}
+.sema.bad{border-color:var(--red);background:rgba(255,71,87,.06)}
+.sema-ico{font-size:38px;flex-shrink:0}
+.sema-ttl{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:3px}
+.sema.good .sema-ttl{color:var(--green)}.sema.ok .sema-ttl{color:var(--gold)}.sema.bad .sema-ttl{color:var(--red)}
+.sema-sub{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* RESULT CARDS */
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+@media(max-width:600px){.res-grid{grid-template-columns:1fr 1fr}}
+.res-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px;position:relative;overflow:hidden;transition:transform .2s}
+.res-card:hover{transform:translateY(-3px)}
+.res-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.rc-green::before{background:var(--green)}.rc-red::before{background:var(--red)}
+.rc-gold::before{background:var(--gold)}.rc-cyan::before{background:var(--cyan)}
+.rc-orange::before{background:var(--orange)}.rc-purple::before{background:var(--purple)}
+.res-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:7px}
+.res-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1}
+.rc-green .res-val{color:var(--green)}.rc-red .res-val{color:var(--red)}
+.rc-gold .res-val{color:var(--gold)}.rc-cyan .res-val{color:var(--cyan)}
+.rc-orange .res-val{color:var(--orange)}.rc-purple .res-val{color:var(--purple)}
+.res-sub{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* RR BAR */
+.rr-bar-wrap{display:flex;align-items:center;gap:11px;margin-top:11px}
+.rr-bar{flex:1;height:20px;border-radius:10px;background:var(--panel);overflow:hidden;display:flex}
+.rr-loss-bar{height:100%;background:linear-gradient(90deg,var(--red),#ff6b7a);border-radius:10px 0 0 10px;min-width:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.rr-prof-bar{height:100%;background:linear-gradient(90deg,#00c853,var(--green));min-width:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.rr-labels{display:flex;justify-content:space-between;margin-top:5px}
+.rr-labels span{font-size:11px;font-weight:600}
+
+/* STATS */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border-bottom:none}
+.stat-nm{font-size:12px;color:var(--muted);font-weight:500}
+.stat-nm strong{color:var(--white);font-weight:600}
+.stat-vl{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+
+/* CURRENCIES */
+.curr-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+.curr-chip{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 13px;flex:1;min-width:130px;cursor:pointer;transition:all .2s}
+.curr-chip:hover{border-color:var(--cyan);background:rgba(0,212,255,.06)}
+.c-name{font-size:10px;color:var(--muted);font-weight:600}
+.c-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--cyan);margin-top:2px}
+
+/* SIM TABLE */
+.sim-tbl{width:100%;border-collapse:collapse;margin-top:11px}
+.sim-tbl th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:8px 10px;text-align:right;border-bottom:1px solid var(--border)}
+.sim-tbl th:first-child{text-align:left}
+.sim-tbl td{padding:8px 10px;font-size:12px;font-weight:600;text-align:right;border-bottom:1px solid rgba(34,39,48,.5)}
+.sim-tbl td:first-child{text-align:left}
+.sim-tbl tr.hl td{background:rgba(255,107,53,.06)}
+.sim-tbl tr.hl td:first-child{border-left:2px solid var(--orange);padding-left:8px}
+.pill{display:inline-block;padding:2px 10px;border-radius:8px;font-size:10px;font-weight:700}
+.pill-g{background:rgba(0,230,118,.12);color:var(--green)}
+.pill-r{background:rgba(255,71,87,.12);color:var(--red)}
+.pill-y{background:rgba(255,184,0,.12);color:var(--gold)}
+
+/* ── SIMULATOR TAB ─────────────────────── */
+.three-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
+@media(max-width:580px){.three-inputs{grid-template-columns:1fr}}
+.inp-box{background:var(--card);border-radius:18px;padding:18px 18px 15px;border:1px solid var(--border);transition:border-color .25s,box-shadow .25s;position:relative;overflow:hidden}
+.inp-box::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac,var(--gold));border-radius:18px 18px 0 0}
+.inp-box:focus-within{border-color:var(--ac,var(--gold));box-shadow:0 0 0 1px var(--ac,var(--gold)),0 8px 30px rgba(0,0,0,.4)}
+.inp-box.c1{--ac:var(--cyan)}.inp-box.c2{--ac:var(--green)}.inp-box.c3{--ac:var(--gold)}
+.inp-box-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.inp-box-lbl .dot{width:6px;height:6px;border-radius:50%;background:var(--ac,var(--gold))}
+.big-inp{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--ac,var(--gold));background:none;border:none;outline:none;width:100%;-moz-appearance:textfield}
+.big-inp::-webkit-outer-spin-button,.big-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.inp-unit{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
+
+/* KPI grid for simulator */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+@media(max-width:580px){.kpi-grid{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px;position:relative;overflow:hidden;transition:transform .2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc,var(--gold))}
+.kpi-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:7px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--kc,var(--gold));line-height:1}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* EV BAR */
+.ev-row{display:flex;align-items:center;gap:11px;margin:11px 0 8px}
+.ev-bar{flex:1;height:20px;background:var(--panel);border-radius:12px;overflow:hidden;display:flex}
+.ev-loss{background:linear-gradient(90deg,var(--red),#ff6b7a);border-radius:12px 0 0 12px;min-width:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.ev-gain{background:linear-gradient(90deg,#00c853,var(--green));min-width:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.ev-foot{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+
+/* ── PIE CHARTS ────────────────────────── */
+.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+@media(max-width:680px){.charts-grid{grid-template-columns:1fr}}
+
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;text-align:center;transition:transform .2s}
+.chart-box:hover{transform:translateY(-3px)}
+.chart-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;margin-bottom:5px}
+.chart-sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+.pie-wrap{position:relative;width:140px;height:140px;margin:0 auto 16px}
+canvas.pie{width:140px!important;height:140px!important}
+.pie-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.pie-center-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;line-height:1}
+.pie-center-lbl{font-size:10px;color:var(--muted);margin-top:2px}
+
+.legend{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.leg-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.leg-lbl{color:var(--muted);flex:1;text-align:left}
+.leg-val{font-family:'Syne',sans-serif;font-weight:700;font-size:13px}
+
+/* RULES */
+.rule{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid rgba(34,39,48,.5)}
+.rule:last-child{border-bottom:none}
+.rule-n{font-size:20px;flex-shrink:0;margin-top:2px}
+.rule-ttl{font-size:13px;font-weight:700;color:var(--white);display:block;margin-bottom:2px}
+.rule-txt{font-size:12px;color:var(--muted)}
+
+/* ANIMATIONS */
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+.pop{animation:pop .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadeIn .4s ease both}
+
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}
+/* PRICE STATUS BAR */
+#pricebar{
+  position:sticky;top:0;z-index:999;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 18px;
+  background:rgba(10,12,16,.96);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  font-size:11px;font-weight:600;
+}
+#pricebar .pb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:background .4s}
+#pricebar .pb-dot.live{background:var(--green);box-shadow:0 0 6px var(--green)}
+#pricebar .pb-dot.loading{background:var(--gold);animation:blink 1s infinite}
+#pricebar .pb-dot.offline{background:var(--muted)}
+#pricebar .pb-dot.error{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+#pricebar .pb-status{color:var(--white)}
+#pricebar .pb-time{color:var(--muted)}
+#pricebar .pb-ticker{
+  display:flex;align-items:center;gap:6px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:3px 10px;white-space:nowrap;
+}
+#pricebar .pb-ticker .pt{font-family:'Syne',sans-serif;font-weight:800;color:var(--white)}
+#pricebar .pb-ticker .pp{color:var(--cyan)}
+#pricebar .pb-ticker .pc{font-size:10px}
+#pricebar .pb-ticker .pc.up{color:var(--green)}
+#pricebar .pb-ticker .pc.dn{color:var(--red)}
+#pricebar .pb-btn{
+  margin-left:auto;background:rgba(255,107,53,.12);border:1px solid var(--orange);
+  color:var(--orange);border-radius:8px;padding:4px 12px;font-size:11px;font-weight:700;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+#pricebar .pb-btn:hover{background:rgba(255,107,53,.25)}
+.price-flash{animation:priceFlash .6s ease}
+@keyframes priceFlash{0%{opacity:1}30%{opacity:.3}100%{opacity:1}}
+.change-up{color:var(--green)!important}
+.change-dn{color:var(--red)!important}
+.asset-btn.closed{opacity:.55;filter:grayscale(.4)}
+.asset-btn.closed .pr{color:var(--muted)!important}
+.mkt-closed{color:var(--muted);font-size:9px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- PRICE STATUS BAR -->
+<div id="pricebar">
+  <div class="pb-dot offline" id="pbDot"></div>
+  <span class="pb-status" id="pbStatus">Iniciando...</span>
+  <span class="pb-time" id="pbTime"></span>
+  <div id="pbTickers" style="display:flex;gap:6px;flex-wrap:wrap;flex:1"></div>
+  <button class="pb-btn" onclick="PRICE_ENGINE.updateNow()" title="Actualización manual">↻ Actualizar Precios</button>
+</div>
+<!-- WARNING BANNER for wrong browser/origin -->
+<div id="warnBanner" style="display:none;background:#1A0A00;border-bottom:2px solid var(--orange);
+  padding:14px 18px;font-size:12px;color:var(--white);line-height:1.7">
+  <div style="font-size:14px;font-weight:800;color:var(--orange);margin-bottom:8px">
+    ⚠️ Para ver precios en vivo — 2 opciones:
+  </div>
+  <div style="background:rgba(255,107,53,.08);border-radius:10px;padding:10px 12px;margin-bottom:8px">
+    <strong style="color:var(--gold)">Opcion 1 — Gratis en Netlify (30 segundos):</strong><br>
+    <span style="color:#8B949E">
+    1. Abre <strong style="color:var(--cyan)">netlify.com/drop</strong> en tu navegador<br>
+    2. Arrastra este archivo HTML a la página<br>
+    3. Te da una URL pública — ábrela en cualquier navegador ✅
+    </span>
+  </div>
+  <div style="background:rgba(0,212,255,.05);border-radius:10px;padding:10px 12px">
+    <strong style="color:var(--gold)">Opcion 2 — Abrir desde Chrome directamente:</strong><br>
+    <span style="color:#8B949E">
+    Abre Chrome → escribe en la barra de direcciones:<br>
+    <strong style="color:var(--white);font-size:11px">file:///sdcard/Download/Gestion_Completa_V1_Final.html</strong>
+    </span>
+  </div>
+  <div style="margin-top:8px;font-size:11px;color:#5A6070">
+    La calculadora funciona sin internet — solo los precios necesitan conexión
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr fadein">
+  <div class="badge">Gestion Completa V1</div>
+  <h1>Sistema Completo<br>de Trading</h1>
+  <p>Calculadora de activos + Simulador + Graficas · Precios en vivo via Binance &amp; CoinGecko</p>
+</div>
+
+<!-- NAV -->
+<div class="nav fadein">
+  <div class="nav-btn active" onclick="showTab('tab-calc')"><span class="nb">1</span> Calculadora de Activos</div>
+  <div class="nav-btn" onclick="showTab('tab-sim')"><span class="nb">2</span> Simulador 3 Datos</div>
+  <div class="nav-btn" onclick="showTab('tab-charts')"><span class="nb">3</span> Graficas y Pastel</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 1: CALCULADORA DE ACTIVOS                  -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="tab-calc" class="tab-content active fadein">
+
+  <!-- ASSET SELECTOR -->
+  <div class="card" style="padding:0;overflow:hidden">
+
+    <!-- HEADER -->
+    <div style="padding:20px 22px 16px;border-bottom:1px solid var(--border)">
+      <div class="sec-lbl" style="margin-bottom:12px"><span class="dot"></span> PASO 1 — Elige tu activo</div>
+
+      <!-- SEARCH BOX -->
+      <div style="position:relative;margin-bottom:14px">
+        <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;z-index:1">🔍</span>
+        <input id="assetSearch" type="text"
+          placeholder="Buscar entre 479 activos... escribe BTC, EUR, Oro, Petroleo, Colombia..."
+          style="width:100%;background:#0A1525;border:2px solid var(--orange);border-radius:14px;
+                 color:#F0F4FC;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+                 padding:14px 16px 14px 44px;outline:none;transition:border-color .2s"
+          oninput="filterAssets(this.value)">
+        <span id="searchCount" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);
+              font-size:11px;color:var(--muted);font-weight:600"></span>
+      </div>
+
+      <!-- CATEGORY TABS WITH COUNTS -->
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="ctab active" data-cat="crypto"   onclick="switchCat(this,'crypto')"  >₿ Crypto <span class="ctab-n">90</span></button>
+        <button class="ctab"        data-cat="indices"  onclick="switchCat(this,'indices')" >📈 Indices <span class="ctab-n">54</span></button>
+        <button class="ctab"        data-cat="forex"    onclick="switchCat(this,'forex')"   >💱 Forex <span class="ctab-n">260</span></button>
+        <button class="ctab"        data-cat="metals"   onclick="switchCat(this,'metals')"  >🥇 Metales <span class="ctab-n">46</span></button>
+        <button class="ctab"        data-cat="energy"   onclick="switchCat(this,'energy')"  >⚡ Energia <span class="ctab-n">46</span></button>
+        <button class="ctab"        data-cat="all"      onclick="switchCat(this,'all')"     >🌐 Todos <span class="ctab-n">479</span></button>
+      </div>
+    </div>
+
+    <!-- ASSET GRID (scrollable) -->
+    <div id="assetGrid" style="
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+      gap:8px;
+      padding:16px 20px;
+      max-height:340px;
+      overflow-y:auto;
+      scrollbar-width:thin;
+      scrollbar-color:#222730 transparent;
+    "></div>
+
+    <!-- NOTE -->
+    <div id="assetNote" style="margin:0 20px 16px;padding:10px 14px;background:rgba(255,184,0,0.06);
+         border:1px solid rgba(255,184,0,0.2);border-radius:10px;font-size:11px;color:#FFB800;display:none">
+      Para Crypto: el campo <strong>Contratos / Cantidad</strong> es cuantas monedas tradeas (ej: 0.01 BTC)
+    </div>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="calc-grid">
+    <div class="card">
+      <div class="sec-lbl"><span class="dot"></span> Tu dinero y riesgo</div>
+      <div class="inp-group">
+        <div class="inp-lbl"><span>Mi cuenta</span><span class="hint" id="riskHint">$100</span></div>
+        <div class="inp-wrap"><span class="inp-pre">$</span>
+          <input class="inp" type="number" id="account" value="10000" min="100" step="100">
+        </div>
+      </div>
+      <div class="inp-group">
+        <div class="inp-lbl"><span>Riesgo por trade</span></div>
+        <div class="slider-row">
+          <input type="range" id="riskSlider" min="0.1" max="5" step="0.1" value="1">
+          <span class="slider-val" id="riskPct">1%</span>
+        </div>
+      </div>
+      <div class="inp-group">
+        <div class="inp-lbl"><span>Contratos / Cantidad</span><span class="hint" id="contractsHint">Cantidad de BTC (ej: 0.01)</span></div>
+        <div class="inp-wrap"><span class="inp-pre">#</span>
+          <input class="inp" type="number" id="contracts" value="0.01" min="0.001" step="0.001">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-lbl"><span class="dot"></span> Tus precios</div>
+      <div class="inp-group">
+        <div class="inp-lbl"><span>Entrada</span></div>
+        <div class="inp-wrap"><span class="inp-pre">$</span>
+          <input class="inp" type="number" id="entry" value="0" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="inp-group">
+        <div class="inp-lbl"><span>Stop Loss</span></div>
+        <div class="inp-wrap"><span class="inp-pre">$</span>
+          <input class="inp sl" type="number" id="sl" value="0" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="inp-group">
+        <div class="inp-lbl"><span>Take Profit</span></div>
+        <div class="inp-wrap"><span class="inp-pre">$</span>
+          <input class="inp tp" type="number" id="tp" value="0" min="0" step="0.01">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMAFORO CALC -->
+  <div class="sema" id="semaCalc">
+    <div class="sema-ico" id="semaCalcIco">⬜</div>
+    <div>
+      <div class="sema-ttl" id="semaCalcTtl">Escribe tu Stop Loss y Take Profit</div>
+      <div class="sema-sub" id="semaCalcSub">El semaforo te dira si el trade es bueno o no</div>
+    </div>
+  </div>
+
+  <!-- RR VISUAL -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Riesgo vs Ganancia en este trade</div>
+    <div class="rr-bar-wrap">
+      <span style="font-size:11px;color:var(--red);font-weight:700;min-width:50px">PIERDO</span>
+      <div class="rr-bar">
+        <div class="rr-loss-bar" id="rrLoss" style="width:50%">SL</div>
+        <div class="rr-prof-bar" id="rrProfit" style="width:50%">TP</div>
+      </div>
+      <span style="font-size:11px;color:var(--green);font-weight:700;min-width:50px;text-align:right">GANO</span>
+    </div>
+    <div class="rr-labels">
+      <span style="color:var(--red)" id="rrLossLbl">-$0</span>
+      <span style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:800;font-size:14px" id="rrRatio">R:R = 0x</span>
+      <span style="color:var(--green)" id="rrProfLbl">+$0</span>
+    </div>
+  </div>
+
+  <!-- RESULT CARDS -->
+  <div class="res-grid">
+    <div class="res-card rc-red"><div class="res-lbl">Si pierdo el trade</div><div class="res-val" id="resRisk">$0.00</div><div class="res-sub" id="resRiskPct">0% de tu cuenta</div></div>
+    <div class="res-card rc-green"><div class="res-lbl">Si gano el trade</div><div class="res-val" id="resProfit">$0.00</div><div class="res-sub" id="resProfPct">+0% de tu cuenta</div></div>
+    <div class="res-card rc-gold"><div class="res-lbl">Ratio R:R</div><div class="res-val" id="resRR">0.0x</div><div class="res-sub" id="resRRdesc">Pon SL y TP</div></div>
+    <div class="res-card rc-cyan"><div class="res-lbl">Contratos sugeridos</div><div class="res-val" id="resCont">0</div><div class="res-sub">Para no pasar tu limite</div></div>
+    <div class="res-card rc-orange"><div class="res-lbl">Margen requerido</div><div class="res-val" id="resMargin">$0.00</div><div class="res-sub" id="resMarginPct">0% de cuenta</div></div>
+    <div class="res-card rc-purple"><div class="res-lbl">EV del trade</div><div class="res-val" id="resEV">$0.00</div><div class="res-sub" id="resEVdesc">Esperanza matematica</div></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Estadisticas completas</div>
+    <div class="stat-row"><div class="stat-nm"><strong>Activo</strong></div><div class="stat-vl" id="stAsset" style="color:var(--orange)">—</div></div>
+    <div class="stat-row"><div class="stat-nm"><strong>Precio actual</strong></div><div class="stat-vl" id="stPrice" style="color:var(--cyan)">—</div></div>
+    <div class="stat-row"><div class="stat-nm"><strong>Distancia al SL</strong></div><div class="stat-vl" id="stSL" style="color:var(--red)">—</div></div>
+    <div class="stat-row"><div class="stat-nm"><strong>Distancia al TP</strong></div><div class="stat-vl" id="stTP" style="color:var(--green)">—</div></div>
+    <div class="stat-row"><div class="stat-nm"><strong>Valor por punto</strong></div><div class="stat-vl" id="stTick" style="color:var(--gold)">—</div></div>
+    <div class="stat-row"><div class="stat-nm"><strong>Margen CME</strong></div><div class="stat-vl" id="stIM" style="color:var(--red)">—</div></div>
+    <div class="stat-row"><div class="stat-nm"><strong>% cuenta arriesgado</strong></div><div class="stat-vl" id="stRPct" style="color:var(--orange)">—</div></div>
+    <div class="stat-row"><div class="stat-nm"><strong>Calificacion del trade</strong></div><div class="stat-vl" id="stRating">—</div></div>
+  </div>
+
+  <!-- CURRENCIES -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Mi riesgo en otras monedas</div>
+    <div class="curr-row" id="currRow"></div>
+  </div>
+
+  <!-- SIM TABLE (from calc) -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Simulador de winrate — con este R:R</div>
+    <div style="overflow-x:auto">
+    <table class="sim-tbl">
+      <thead><tr>
+        <th style="text-align:left">Acierto</th><th>Gano/trade</th><th>Pierdo/trade</th><th>Gano 100</th><th>Pierdo 100</th><th>NETO</th><th>Resultado</th>
+      </tr></thead>
+      <tbody id="simBodyCalc"></tbody>
+    </table>
+    </div>
+  </div>
+
+</div><!-- /tab-calc -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 2: SIMULADOR 3 DATOS                       -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="tab-sim" class="tab-content">
+
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Escribe solo 3 numeros — todo lo demas es automatico</div>
+    <div class="three-inputs">
+      <div class="inp-box c1">
+        <div class="inp-box-lbl"><span class="dot"></span>Mi dinero total</div>
+        <input class="big-inp" id="sCapital" type="number" value="10000" min="0">
+        <div class="inp-unit">Dolares en tu cuenta</div>
+      </div>
+      <div class="inp-box c2">
+        <div class="inp-box-lbl"><span class="dot"></span>Mi % de acierto</div>
+        <input class="big-inp" id="sWinrate" type="number" value="55" min="1" max="100" step="1">
+        <div class="inp-unit" id="wrHint">De 100 trades, ganas 55</div>
+      </div>
+      <div class="inp-box c3">
+        <div class="inp-box-lbl"><span class="dot"></span>Mi ratio R:R</div>
+        <input class="big-inp" id="sRR" type="number" value="2" min="0.1" step="0.1">
+        <div class="inp-unit" id="rrHint">Ganas $2 por cada $1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMAFORO SIM -->
+  <div class="sema" id="semaSim">
+    <div class="sema-ico" id="semaSimIco">🟡</div>
+    <div>
+      <div class="sema-ttl" id="semaSimTtl">Calculando...</div>
+      <div class="sema-sub" id="semaSimSub">Escribe tus 3 numeros</div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi" style="--kc:var(--cyan)"><div class="kpi-lbl">Arriesgo por trade</div><div class="kpi-val" id="kRisk">$100</div><div class="kpi-sub">1% de tu cuenta</div></div>
+    <div class="kpi" style="--kc:var(--green)"><div class="kpi-lbl">Gano por trade ganado</div><div class="kpi-val" id="kWin">$200</div><div class="kpi-sub" id="kWinS">Con R:R 2x</div></div>
+    <div class="kpi" style="--kc:var(--red)"><div class="kpi-lbl">Pierdo por trade perdido</div><div class="kpi-val" id="kLoss">$100</div><div class="kpi-sub">Riesgo fijo</div></div>
+    <div class="kpi" style="--kc:var(--gold)"><div class="kpi-lbl">Ganancia neta 100 trades</div><div class="kpi-val" id="kNet">$0</div><div class="kpi-sub" id="kNetS">—</div></div>
+    <div class="kpi" style="--kc:var(--orange)"><div class="kpi-lbl">ROI — crece tu cuenta</div><div class="kpi-val" id="kROI">0%</div><div class="kpi-sub">En 100 trades</div></div>
+    <div class="kpi" style="--kc:var(--purple)"><div class="kpi-lbl">EV — ganancia por trade</div><div class="kpi-val" id="kEV">$0</div><div class="kpi-sub" id="kEVS">Promedio esperado</div></div>
+  </div>
+
+  <!-- EV BAR SIM -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> En 100 trades — cuanto pierdo vs cuanto gano</div>
+    <div class="ev-row">
+      <span style="font-size:11px;color:var(--red);font-weight:700;min-width:55px">PIERDO</span>
+      <div class="ev-bar">
+        <div class="ev-loss" id="evLoss" style="width:50%">—</div>
+        <div class="ev-gain" id="evGain" style="width:50%">—</div>
+      </div>
+      <span style="font-size:11px;color:var(--green);font-weight:700;min-width:55px;text-align:right">GANO</span>
+    </div>
+    <div class="ev-foot">
+      <span style="color:var(--red)" id="evLossLbl">-$0</span>
+      <span style="color:var(--gold);font-family:'Syne',sans-serif;font-size:14px;font-weight:800" id="evRR">R:R 2x</span>
+      <span style="color:var(--green)" id="evGainLbl">+$0</span>
+    </div>
+  </div>
+
+  <!-- SIM TABLE 10-100% -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Simulador completo — de 10% a 100% de acierto (de 5 en 5)</div>
+    <div style="overflow-x:auto">
+    <table class="sim-tbl">
+      <thead><tr>
+        <th style="text-align:left">Si acierto el...</th><th>Gano/trade</th><th>Pierdo/trade</th><th>Gano 100</th><th>Pierdo 100</th><th>NETO</th><th>Resultado</th>
+      </tr></thead>
+      <tbody id="simBodySim"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Reglas de oro del trading</div>
+    <div class="rule"><div class="rule-n">1</div><div><strong class="rule-ttl">Nunca arriesgues mas del 1-2% por trade</strong><span class="rule-txt">Si tienes $10,000 — maximo $100 o $200 por operacion. Siempre.</span></div></div>
+    <div class="rule"><div class="rule-n">2</div><div><strong class="rule-ttl">El R:R debe ser minimo 2x</strong><span class="rule-txt">Por cada $1 que arriesgas debes ganar minimo $2. Sino no vale la pena.</span></div></div>
+    <div class="rule"><div class="rule-n">3</div><div><strong class="rule-ttl">EV positivo = estrategia ganadora</strong><span class="rule-txt">Si el EV es positivo, a largo plazo siempre ganaras dinero matematicamente.</span></div></div>
+    <div class="rule"><div class="rule-n">4</div><div><strong class="rule-ttl">3 perdidas seguidas = para hoy</strong><span class="rule-txt">Descansa, revisa, vuelve manana con la mente fria.</span></div></div>
+    <div class="rule"><div class="rule-n">5</div><div><strong class="rule-ttl" id="magicRule">La formula magica</strong><span class="rule-txt" id="magicTxt">Con 55% de acierto y R:R 2x — en 100 trades: ganas $11,000 y pierdes $4,500. Neto: +$6,500.</span></div></div>
+  </div>
+
+</div><!-- /tab-sim -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 3: GRAFICAS Y PASTEL                       -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="tab-charts" class="tab-content">
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="sec-lbl"><span class="dot"></span> Los datos vienen del Simulador — cambia los numeros alli y las graficas se actualizan aqui</div>
+    <p style="font-size:12px;color:var(--muted)">Estos graficos usan tu winrate, R:R y capital del Simulador (Pestana 2). Puedes cambiarlos directamente abajo tambien.</p>
+    <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:150px">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Mi dinero</div>
+        <div style="position:relative"><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px">$</span>
+          <input class="inp" style="padding-left:26px;font-size:15px" type="number" id="cCapital" value="10000" min="0" step="100">
+        </div>
+      </div>
+      <div style="flex:1;min-width:130px">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Winrate %</div>
+        <input class="inp" style="padding-left:14px;font-size:15px;color:var(--green)" type="number" id="cWinrate" value="55" min="1" max="100" step="1">
+      </div>
+      <div style="flex:1;min-width:130px">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Ratio R:R</div>
+        <input class="inp" style="padding-left:14px;font-size:15px;color:var(--gold)" type="number" id="cRR" value="2" min="0.1" step="0.1">
+      </div>
+    </div>
+  </div>
+
+  <!-- PIE CHARTS ROW -->
+  <div class="charts-grid">
+
+    <!-- PIE 1: Wins vs Losses -->
+    <div class="chart-box">
+      <div class="chart-title" style="color:var(--gold)">Trades Ganados vs Perdidos</div>
+      <div class="chart-sub">De cada 100 operaciones</div>
+      <div class="pie-wrap">
+        <canvas id="pie1" class="pie" width="140" height="140"></canvas>
+        <div class="pie-center">
+          <div class="pie-center-val" id="pie1-val" style="color:var(--green)">55</div>
+          <div class="pie-center-lbl">ganados</div>
+        </div>
+      </div>
+      <div class="legend" id="leg1"></div>
+    </div>
+
+    <!-- PIE 2: Ganancia vs Perdida en $ -->
+    <div class="chart-box">
+      <div class="chart-title" style="color:var(--orange)">Dinero Ganado vs Perdido</div>
+      <div class="chart-sub">En 100 trades (1% riesgo)</div>
+      <div class="pie-wrap">
+        <canvas id="pie2" class="pie" width="140" height="140"></canvas>
+        <div class="pie-center">
+          <div class="pie-center-val" id="pie2-val" style="color:var(--green)">+$0</div>
+          <div class="pie-center-lbl">neto</div>
+        </div>
+      </div>
+      <div class="legend" id="leg2"></div>
+    </div>
+
+    <!-- PIE 3: Distribucion de la cuenta -->
+    <div class="chart-box">
+      <div class="chart-title" style="color:var(--cyan)">Como se usa tu cuenta</div>
+      <div class="chart-sub">Por cada trade que haces</div>
+      <div class="pie-wrap">
+        <canvas id="pie3" class="pie" width="140" height="140"></canvas>
+        <div class="pie-center">
+          <div class="pie-center-val" id="pie3-val" style="color:var(--cyan)">1%</div>
+          <div class="pie-center-lbl">en riesgo</div>
+        </div>
+      </div>
+      <div class="legend" id="leg3"></div>
+    </div>
+
+  </div>
+
+  <!-- DONUT: Escenarios de winrate -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Resultado neto segun tu nivel de acierto — con tu R:R actual</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">La barra de abajo muestra cuanto ganas o pierdes en 100 trades segun diferentes porcentajes de acierto.</p>
+    <div id="barChartWrap"></div>
+  </div>
+
+  <!-- SUMMARY NUMBERS -->
+  <div class="card">
+    <div class="sec-lbl"><span class="dot"></span> Resumen visual completo</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px" id="summaryCards"></div>
+  </div>
+
+</div><!-- /tab-charts -->
+
+<div class="footer">Gestion Completa V1 — Funciona completamente sin internet</div>
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════════════
+// ASSETS DATA
+// ══════════════════════════════════════════════════════════
+const ASSETS = {
+  crypto:[
+    // ── TOP CAPS ──
+    {id:'BTC',   name:'Bitcoin',         emoji:'₿',  price:72000,  tickVal:1, im:42000, lotSize:0.01, desc:'0.01 BTC'},
+    {id:'ETH',   name:'Ethereum',        emoji:'Ξ',  price:3500,   tickVal:1, im:8500,  lotSize:0.1,  desc:'0.1 ETH'},
+    {id:'BNB',   name:'BNB',             emoji:'🟡', price:600,    tickVal:1, im:3000,  lotSize:0.1,  desc:'0.1 BNB'},
+    {id:'SOL',   name:'Solana',          emoji:'◎',  price:150,    tickVal:1, im:2000,  lotSize:1,    desc:'1 SOL'},
+    {id:'XRP',   name:'Ripple',          emoji:'✕',  price:0.55,   tickVal:1, im:500,   lotSize:100,  desc:'100 XRP'},
+    {id:'ADA',   name:'Cardano',         emoji:'🔵', price:0.45,   tickVal:1, im:300,   lotSize:100,  desc:'100 ADA'},
+    {id:'AVAX',  name:'Avalanche',       emoji:'🔺', price:35,     tickVal:1, im:800,   lotSize:1,    desc:'1 AVAX'},
+    {id:'DOGE',  name:'Dogecoin',        emoji:'🐕', price:0.15,   tickVal:1, im:200,   lotSize:1000, desc:'1000 DOGE'},
+    {id:'DOT',   name:'Polkadot',        emoji:'⚫', price:7,      tickVal:1, im:400,   lotSize:10,   desc:'10 DOT'},
+    {id:'MATIC', name:'Polygon',         emoji:'🟣', price:0.8,    tickVal:1, im:300,   lotSize:100,  desc:'100 MATIC'},
+    // ── DEFI ──
+    {id:'UNI',   name:'Uniswap',         emoji:'🦄', price:8,      tickVal:1, im:400,   lotSize:10,   desc:'10 UNI'},
+    {id:'LINK',  name:'Chainlink',       emoji:'🔗', price:14,     tickVal:1, im:500,   lotSize:10,   desc:'10 LINK'},
+    {id:'AAVE',  name:'Aave',            emoji:'👻', price:90,     tickVal:1, im:700,   lotSize:1,    desc:'1 AAVE'},
+    {id:'MKR',   name:'Maker',           emoji:'🏗',  price:1800,   tickVal:1, im:3000,  lotSize:0.01, desc:'0.01 MKR'},
+    {id:'CRV',   name:'Curve',           emoji:'🌀', price:0.4,    tickVal:1, im:200,   lotSize:100,  desc:'100 CRV'},
+    {id:'COMP',  name:'Compound',        emoji:'🏦', price:55,     tickVal:1, im:500,   lotSize:1,    desc:'1 COMP'},
+    {id:'SNX',   name:'Synthetix',       emoji:'⚗️', price:2.5,    tickVal:1, im:200,   lotSize:10,   desc:'10 SNX'},
+    {id:'1INCH', name:'1inch',           emoji:'🔪', price:0.35,   tickVal:1, im:150,   lotSize:100,  desc:'100 1INCH'},
+    {id:'SUSHI', name:'SushiSwap',       emoji:'🍣', price:1.2,    tickVal:1, im:150,   lotSize:100,  desc:'100 SUSHI'},
+    {id:'BAL',   name:'Balancer',        emoji:'⚖️', price:3.5,    tickVal:1, im:200,   lotSize:10,   desc:'10 BAL'},
+    // ── LAYER 1 / 2 ──
+    {id:'ATOM',  name:'Cosmos',          emoji:'⚛️', price:9,      tickVal:1, im:400,   lotSize:10,   desc:'10 ATOM'},
+    {id:'NEAR',  name:'NEAR Protocol',   emoji:'🌐', price:5,      tickVal:1, im:300,   lotSize:10,   desc:'10 NEAR'},
+    {id:'FTM',   name:'Fantom',          emoji:'👻', price:0.5,    tickVal:1, im:200,   lotSize:100,  desc:'100 FTM'},
+    {id:'ALGO',  name:'Algorand',        emoji:'🔷', price:0.18,   tickVal:1, im:150,   lotSize:500,  desc:'500 ALGO'},
+    {id:'ONE',   name:'Harmony',         emoji:'🔵', price:0.012,  tickVal:1, im:100,   lotSize:1000, desc:'1000 ONE'},
+    {id:'EGLD',  name:'MultiversX',      emoji:'🌙', price:40,     tickVal:1, im:600,   lotSize:1,    desc:'1 EGLD'},
+    {id:'HBAR',  name:'Hedera',          emoji:'🔺', price:0.09,   tickVal:1, im:150,   lotSize:1000, desc:'1000 HBAR'},
+    {id:'VET',   name:'VeChain',         emoji:'✅', price:0.025,  tickVal:1, im:100,   lotSize:1000, desc:'1000 VET'},
+    {id:'THETA', name:'Theta Network',   emoji:'🎥', price:1.5,    tickVal:1, im:200,   lotSize:10,   desc:'10 THETA'},
+    {id:'EOS',   name:'EOS',             emoji:'🌿', price:0.8,    tickVal:1, im:200,   lotSize:100,  desc:'100 EOS'},
+    // ── LAYER 2 ──
+    {id:'ARB',   name:'Arbitrum',        emoji:'🔵', price:1.1,    tickVal:1, im:150,   lotSize:100,  desc:'100 ARB'},
+    {id:'OP',    name:'Optimism',        emoji:'🔴', price:2.1,    tickVal:1, im:200,   lotSize:10,   desc:'10 OP'},
+    {id:'IMX',   name:'Immutable X',     emoji:'🎮', price:1.8,    tickVal:1, im:200,   lotSize:10,   desc:'10 IMX'},
+    {id:'LRC',   name:'Loopring',        emoji:'🔁', price:0.22,   tickVal:1, im:150,   lotSize:500,  desc:'500 LRC'},
+    {id:'STRK',  name:'Starknet',        emoji:'⭐', price:0.55,   tickVal:1, im:150,   lotSize:100,  desc:'100 STRK'},
+    // ── EXCHANGE TOKENS ──
+    {id:'CRO',   name:'Cronos',          emoji:'🐉', price:0.09,   tickVal:1, im:100,   lotSize:1000, desc:'1000 CRO'},
+    {id:'OKB',   name:'OKB',             emoji:'🟠', price:42,     tickVal:1, im:500,   lotSize:1,    desc:'1 OKB'},
+    {id:'KCS',   name:'KuCoin',          emoji:'🔥', price:9,      tickVal:1, im:300,   lotSize:1,    desc:'1 KCS'},
+    {id:'HT',    name:'Huobi Token',     emoji:'🔵', price:2.5,    tickVal:1, im:150,   lotSize:10,   desc:'10 HT'},
+    {id:'GT',    name:'Gate Token',      emoji:'🚪', price:6,      tickVal:1, im:200,   lotSize:1,    desc:'1 GT'},
+    // ── MEME / POPULAR ──
+    {id:'SHIB',  name:'Shiba Inu',       emoji:'🐕', price:0.000025,tickVal:1,im:100,   lotSize:1000000,desc:'1M SHIB'},
+    {id:'PEPE',  name:'Pepe',            emoji:'🐸', price:0.0000095,tickVal:1,im:80,   lotSize:10000000,desc:'10M PEPE'},
+    {id:'FLOKI', name:'Floki',           emoji:'🐕', price:0.00018, tickVal:1, im:100,  lotSize:1000000,desc:'1M FLOKI'},
+    {id:'BONK',  name:'Bonk',            emoji:'🐶', price:0.000025,tickVal:1,im:80,    lotSize:1000000,desc:'1M BONK'},
+    {id:'WIF',   name:'dogwifhat',       emoji:'🎩', price:2.5,    tickVal:1, im:200,   lotSize:10,   desc:'10 WIF'},
+    // ── GAMING / NFT ──
+    {id:'AXS',   name:'Axie Infinity',   emoji:'🎮', price:6.5,    tickVal:1, im:300,   lotSize:1,    desc:'1 AXS'},
+    {id:'SAND',  name:'The Sandbox',     emoji:'🏖️', price:0.35,   tickVal:1, im:150,   lotSize:100,  desc:'100 SAND'},
+    {id:'MANA',  name:'Decentraland',    emoji:'🌍', price:0.38,   tickVal:1, im:150,   lotSize:100,  desc:'100 MANA'},
+    {id:'ENJ',   name:'Enjin Coin',      emoji:'💎', price:0.28,   tickVal:1, im:150,   lotSize:100,  desc:'100 ENJ'},
+    {id:'GALA',  name:'Gala Games',      emoji:'🎯', price:0.025,  tickVal:1, im:100,   lotSize:1000, desc:'1000 GALA'},
+    // ── STABLECOINS / UTILITY ──
+    {id:'XLM',   name:'Stellar',         emoji:'⭐', price:0.11,   tickVal:1, im:100,   lotSize:1000, desc:'1000 XLM'},
+    {id:'TRX',   name:'TRON',            emoji:'🔴', price:0.12,   tickVal:1, im:100,   lotSize:1000, desc:'1000 TRX'},
+    {id:'XMR',   name:'Monero',          emoji:'🔒', price:160,    tickVal:1, im:1500,  lotSize:0.1,  desc:'0.1 XMR'},
+    {id:'ZEC',   name:'Zcash',           emoji:'🟡', price:30,     tickVal:1, im:400,   lotSize:0.1,  desc:'0.1 ZEC'},
+    {id:'DASH',  name:'Dash',            emoji:'💙', price:28,     tickVal:1, im:350,   lotSize:0.1,  desc:'0.1 DASH'},
+    // ── NEW GENERATION ──
+    {id:'SUI',   name:'Sui',             emoji:'💧', price:1.2,    tickVal:1, im:200,   lotSize:10,   desc:'10 SUI'},
+    {id:'APT',   name:'Aptos',           emoji:'🌐', price:9,      tickVal:1, im:400,   lotSize:1,    desc:'1 APT'},
+    {id:'SEI',   name:'Sei',             emoji:'🌊', price:0.45,   tickVal:1, im:150,   lotSize:100,  desc:'100 SEI'},
+    {id:'INJ',   name:'Injective',       emoji:'💉', price:22,     tickVal:1, im:500,   lotSize:1,    desc:'1 INJ'},
+    {id:'TIA',   name:'Celestia',        emoji:'🌌', price:6,      tickVal:1, im:300,   lotSize:1,    desc:'1 TIA'},
+    {id:'JUP',   name:'Jupiter',         emoji:'🪐', price:0.9,    tickVal:1, im:150,   lotSize:100,  desc:'100 JUP'},
+    {id:'W',     name:'Wormhole',        emoji:'🕳️', price:0.25,   tickVal:1, im:120,   lotSize:100,  desc:'100 W'},
+    {id:'ENA',   name:'Ethena',          emoji:'🔮', price:0.5,    tickVal:1, im:150,   lotSize:100,  desc:'100 ENA'},
+    {id:'PYTH',  name:'Pyth Network',    emoji:'🐍', price:0.35,   tickVal:1, im:150,   lotSize:100,  desc:'100 PYTH'},
+    {id:'JTO',   name:'Jito',            emoji:'🎯', price:2.8,    tickVal:1, im:200,   lotSize:10,   desc:'10 JTO'},
+    // ── AI / DATA ──
+    {id:'FET',   name:'Fetch.ai',        emoji:'🤖', price:1.2,    tickVal:1, im:200,   lotSize:10,   desc:'10 FET'},
+    {id:'AGIX',  name:'SingularityNET',  emoji:'🧠', price:0.7,    tickVal:1, im:200,   lotSize:100,  desc:'100 AGIX'},
+    {id:'OCEAN', name:'Ocean Protocol',  emoji:'🌊', price:0.55,   tickVal:1, im:150,   lotSize:100,  desc:'100 OCEAN'},
+    {id:'GRT',   name:'The Graph',       emoji:'📊', price:0.18,   tickVal:1, im:100,   lotSize:500,  desc:'500 GRT'},
+    {id:'RNDR',  name:'Render',          emoji:'🎨', price:7,      tickVal:1, im:300,   lotSize:1,    desc:'1 RNDR'},
+    // ── INFRASTRUCTURE ──
+    {id:'FIL',   name:'Filecoin',        emoji:'📁', price:5,      tickVal:1, im:300,   lotSize:1,    desc:'1 FIL'},
+    {id:'AR',    name:'Arweave',         emoji:'💾', price:25,     tickVal:1, im:400,   lotSize:0.1,  desc:'0.1 AR'},
+    {id:'LPT',   name:'Livepeer',        emoji:'📺', price:9,      tickVal:1, im:300,   lotSize:1,    desc:'1 LPT'},
+    {id:'HNT',   name:'Helium',          emoji:'📡', price:6,      tickVal:1, im:300,   lotSize:1,    desc:'1 HNT'},
+    {id:'STORJ', name:'Storj',           emoji:'☁️', price:0.5,    tickVal:1, im:150,   lotSize:100,  desc:'100 STORJ'},
+    // ── MISC ──
+    {id:'LTC',   name:'Litecoin',        emoji:'🥈', price:85,     tickVal:1, im:800,   lotSize:0.1,  desc:'0.1 LTC'},
+    {id:'BCH',   name:'Bitcoin Cash',    emoji:'💚', price:380,    tickVal:1, im:2000,  lotSize:0.01, desc:'0.01 BCH'},
+    {id:'ETC',   name:'Ethereum Classic',emoji:'💚', price:25,     tickVal:1, im:400,   lotSize:0.1,  desc:'0.1 ETC'},
+    {id:'XTZ',   name:'Tezos',           emoji:'🔷', price:0.9,    tickVal:1, im:150,   lotSize:100,  desc:'100 XTZ'},
+    {id:'ZIL',   name:'Zilliqa',         emoji:'🌐', price:0.015,  tickVal:1, im:80,    lotSize:1000, desc:'1000 ZIL'},
+    {id:'IOTA',  name:'IOTA',            emoji:'🔄', price:0.18,   tickVal:1, im:100,   lotSize:500,  desc:'500 IOTA'},
+    {id:'FLOW',  name:'Flow',            emoji:'🌊', price:0.7,    tickVal:1, im:150,   lotSize:100,  desc:'100 FLOW'},
+    {id:'CHZ',   name:'Chiliz',          emoji:'⚽', price:0.09,   tickVal:1, im:100,   lotSize:1000, desc:'1000 CHZ'},
+    {id:'MINA',  name:'Mina Protocol',   emoji:'🪐', price:0.6,    tickVal:1, im:150,   lotSize:100,  desc:'100 MINA'},
+    {id:'KAVA',  name:'Kava',            emoji:'🔥', price:0.55,   tickVal:1, im:150,   lotSize:100,  desc:'100 KAVA'},
+    {id:'ROSE',  name:'Oasis Network',   emoji:'🌹', price:0.08,   tickVal:1, im:80,    lotSize:1000, desc:'1000 ROSE'},
+    {id:'QNT',   name:'Quant',           emoji:'🔮', price:90,     tickVal:1, im:800,   lotSize:0.1,  desc:'0.1 QNT'},
+    {id:'BAND',  name:'Band Protocol',   emoji:'🎗️', price:1.5,    tickVal:1, im:150,   lotSize:10,   desc:'10 BAND'},
+    {id:'CKB',   name:'Nervos Network',  emoji:'⚡', price:0.008,  tickVal:1, im:60,    lotSize:10000,desc:'10000 CKB'},
+    {id:'SKL',   name:'SKALE',           emoji:'🌐', price:0.04,   tickVal:1, im:80,    lotSize:1000, desc:'1000 SKL'},
+  ],
+  indices:[
+    // ── USA ──
+    {id:'ES',    name:'S&P 500 E-mini',      emoji:'📈', price:5200,  tickVal:12.5, im:12650, desc:'1 punto=$50'},
+    {id:'MES',   name:'Micro S&P 500',       emoji:'📈', price:5200,  tickVal:1.25, im:1265,  desc:'1 punto=$5'},
+    {id:'NQ',    name:'Nasdaq-100 E-mini',   emoji:'💻', price:18000, tickVal:5,    im:17600, desc:'1 punto=$20'},
+    {id:'MNQ',   name:'Micro Nasdaq-100',    emoji:'💻', price:18000, tickVal:0.5,  im:1760,  desc:'1 punto=$2'},
+    {id:'YM',    name:'Dow Jones E-mini',    emoji:'🏭', price:39000, tickVal:5,    im:10200, desc:'1 punto=$5'},
+    {id:'MYM',   name:'Micro Dow Jones',     emoji:'🏭', price:39000, tickVal:0.5,  im:1020,  desc:'1 punto=$0.50'},
+    {id:'RTY',   name:'Russell 2000',        emoji:'📊', price:2050,  tickVal:5,    im:6800,  desc:'1 punto=$50'},
+    {id:'M2K',   name:'Micro Russell 2000',  emoji:'📊', price:2050,  tickVal:0.5,  im:680,   desc:'1 punto=$5'},
+    {id:'VX',    name:'VIX Volatilidad',     emoji:'⚡', price:15,    tickVal:50,   im:3500,  desc:'1 punto=$1000'},
+    {id:'SP',    name:'S&P 500 Full',        emoji:'📈', price:5200,  tickVal:250,  im:63000, desc:'1 punto=$250'},
+    // ── EUROPA ──
+    {id:'GER40', name:'DAX Alemania',        emoji:'🇩🇪', price:18200, tickVal:12.5, im:8500,  desc:'1 punto=$12.50'},
+    {id:'UK100', name:'FTSE 100 UK',         emoji:'🇬🇧', price:7900,  tickVal:10,   im:5500,  desc:'1 punto=$10'},
+    {id:'FRA40', name:'CAC 40 Francia',      emoji:'🇫🇷', price:8100,  tickVal:10,   im:6000,  desc:'1 punto=$10'},
+    {id:'ESP35', name:'IBEX 35 Espana',      emoji:'🇪🇸', price:10700, tickVal:10,   im:5000,  desc:'1 punto=$10'},
+    {id:'ITA40', name:'MIB Italia',          emoji:'🇮🇹', price:33000, tickVal:5,    im:8000,  desc:'1 punto=$5'},
+    {id:'SMI',   name:'SMI Suiza',           emoji:'🇨🇭', price:11500, tickVal:10,   im:6000,  desc:'1 punto=$10'},
+    {id:'AEX',   name:'AEX Holanda',         emoji:'🇳🇱', price:870,   tickVal:20,   im:5000,  desc:'1 punto=$20'},
+    {id:'BEL20', name:'BEL 20 Belgica',      emoji:'🇧🇪', price:3800,  tickVal:10,   im:4000,  desc:'1 punto=$10'},
+    {id:'OMXS30',name:'OMXS30 Suecia',       emoji:'🇸🇪', price:2500,  tickVal:10,   im:3500,  desc:'1 punto=$10'},
+    {id:'OBX',   name:'OBX Noruega',         emoji:'🇳🇴', price:1300,  tickVal:10,   im:3000,  desc:'1 punto=$10'},
+    // ── ASIA ──
+    {id:'NIY',   name:'Nikkei 225 USD',      emoji:'🇯🇵', price:39500, tickVal:25,   im:9500,  desc:'1 punto=$25'},
+    {id:'NKD',   name:'Nikkei 225 JPY',      emoji:'🇯🇵', price:39500, tickVal:5,    im:8000,  desc:'1 yen'},
+    {id:'HSI',   name:'Hang Seng HK',        emoji:'🇭🇰', price:17000, tickVal:50,   im:9000,  desc:'1 punto=$50'},
+    {id:'CN50',  name:'FTSE China A50',      emoji:'🇨🇳', price:12500, tickVal:10,   im:6000,  desc:'1 punto=$10'},
+    {id:'KS200', name:'KOSPI 200 Korea',     emoji:'🇰🇷', price:380,   tickVal:500,  im:8000,  desc:'1 punto=500 KRW'},
+    {id:'TWSE',  name:'Taiwan Stock Exc.',   emoji:'🇹🇼', price:21000, tickVal:10,   im:7000,  desc:'1 punto=$10'},
+    {id:'SENSEX',name:'Sensex India',        emoji:'🇮🇳', price:74000, tickVal:10,   im:8000,  desc:'1 punto=10 INR'},
+    {id:'SGX',   name:'SGX Nifty India',     emoji:'🇮🇳', price:22000, tickVal:2,    im:5000,  desc:'1 punto=$2'},
+    {id:'AS51',  name:'ASX 200 Australia',   emoji:'🇦🇺', price:7700,  tickVal:25,   im:5500,  desc:'1 punto=$25'},
+    {id:'NZ50',  name:'NZX 50 N.Zealand',    emoji:'🇳🇿', price:12000, tickVal:10,   im:4000,  desc:'1 punto=$10'},
+    // ── LATAM ──
+    {id:'BOVESPA',name:'Bovespa Brasil',     emoji:'🇧🇷', price:128000,tickVal:1,    im:5000,  desc:'1 punto=1 BRL'},
+    {id:'IPC',   name:'IPC Mexico',          emoji:'🇲🇽', price:54000, tickVal:1,    im:4000,  desc:'1 punto=1 MXN'},
+    {id:'COLCAP',name:'COLCAP Colombia',     emoji:'🇨🇴', price:1320,  tickVal:1000, im:3000,  desc:'1 punto=1000 COP'},
+    {id:'MERVAL',name:'MERVAL Argentina',    emoji:'🇦🇷', price:1600000,tickVal:1,   im:3000,  desc:'1 punto=1 ARS'},
+    {id:'IPSA',  name:'IPSA Chile',          emoji:'🇨🇱', price:6800,  tickVal:1,    im:3000,  desc:'1 punto=1 CLP'},
+    // ── SECTOR ETFs / INDICES ──
+    {id:'SOX',   name:'Philadelphia Semi.',  emoji:'🖥️', price:5100,  tickVal:100,  im:9000,  desc:'Semiconductores USA'},
+    {id:'BKX',   name:'KBW Bank Index',      emoji:'🏦', price:115,   tickVal:100,  im:5000,  desc:'Bancos USA'},
+    {id:'XAU',   name:'Philadelphia Gold',   emoji:'🥇', price:150,   tickVal:100,  im:5000,  desc:'Mineras de Oro'},
+    {id:'OSX',   name:'Philadelphia Oil',    emoji:'🛢️', price:280,   tickVal:100,  im:5000,  desc:'Servicios Petroleros'},
+    {id:'BTK',   name:'NYSE Biotech',        emoji:'💊', price:6200,  tickVal:10,   im:7000,  desc:'Biotecnologia'},
+    // ── VOLATILITY / FEAR ──
+    {id:'GVZ',   name:'CBOE Gold VIX',       emoji:'🥇', price:12,    tickVal:100,  im:3000,  desc:'Volatilidad del Oro'},
+    {id:'OVX',   name:'CBOE Oil VIX',        emoji:'🛢️', price:25,    tickVal:100,  im:3000,  desc:'Volatilidad del Petroleo'},
+    {id:'VVIX',  name:'VIX of VIX',          emoji:'⚡', price:85,    tickVal:10,   im:4000,  desc:'Vol de la Volatilidad'},
+    {id:'SKEW',  name:'CBOE SKEW Index',     emoji:'📐', price:140,   tickVal:10,   im:3000,  desc:'Riesgo cola izquierda'},
+    {id:'MOVE',  name:'MOVE Bond VIX',       emoji:'📊', price:95,    tickVal:10,   im:3000,  desc:'Volatilidad bonos USA'},
+    // ── GLOBAL ──
+    {id:'MSCI',  name:'MSCI World',          emoji:'🌍', price:3500,  tickVal:10,   im:6000,  desc:'Acciones globales'},
+    {id:'EAFE',  name:'MSCI EAFE',           emoji:'🌍', price:2400,  tickVal:10,   im:5000,  desc:'Mercados desarrollados'},
+    {id:'EM',    name:'MSCI Emerg. Markets', emoji:'🌎', price:1100,  tickVal:50,   im:5000,  desc:'Mercados emergentes'},
+    {id:'ACWI',  name:'MSCI ACWI',           emoji:'🌐', price:110,   tickVal:50,   im:4000,  desc:'Todas las acciones mundo'},
+    {id:'TOPIX', name:'TOPIX Japon',         emoji:'🇯🇵', price:2750,  tickVal:10,   im:6000,  desc:'Todas las acciones Japan'},
+    // ── DIVIDEND ──
+    {id:'DJI',   name:'Dow Jones Ind.',      emoji:'🏭', price:39000, tickVal:5,    im:10200, desc:'30 empresas USA'},
+    {id:'DJT',   name:'Dow Jones Transport.',emoji:'🚂', price:16500, tickVal:5,    im:6000,  desc:'Transporte USA'},
+    {id:'DJU',   name:'Dow Jones Utilities', emoji:'⚡', price:950,   tickVal:5,    im:4000,  desc:'Utilities USA'},
+    {id:'DJCI',  name:'Dow Jones Composite', emoji:'📊', price:13000, tickVal:5,    im:7000,  desc:'Composite USA'},
+  ],
+forex:[
+    // ══ MAJORS ══════════════════════════════════════════════════
+    {id:'EURUSD',name:'EUR/USD',  emoji:'🇪🇺',price:1.0850,tickVal:10,im:2200,desc:'Euro / Dolar'},
+    {id:'USDJPY',name:'USD/JPY',  emoji:'🇯🇵',price:149.50,tickVal:6.25,im:1950,desc:'Dolar / Yen'},
+    {id:'GBPUSD',name:'GBP/USD',  emoji:'🇬🇧',price:1.2700,tickVal:10,im:1850,desc:'Libra / Dolar'},
+    {id:'USDCHF',name:'USD/CHF',  emoji:'🇨🇭',price:0.8950,tickVal:10,im:2350,desc:'Dolar / Franco'},
+    {id:'AUDUSD',name:'AUD/USD',  emoji:'🇦🇺',price:0.6550,tickVal:10,im:1550,desc:'Dolar Aus / USD'},
+    {id:'USDCAD',name:'USD/CAD',  emoji:'🇨🇦',price:1.3550,tickVal:10,im:1450,desc:'Dolar / CAD'},
+    {id:'NZDUSD',name:'NZD/USD',  emoji:'🇳🇿',price:0.6050,tickVal:10,im:1400,desc:'Dolar NZ / USD'},
+    // ══ CRUCES EUR ═══════════════════════════════════════════════
+    {id:'EURGBP',name:'EUR/GBP',  emoji:'🇪🇺',price:0.8560,tickVal:10,im:2000,desc:'Euro / Libra'},
+    {id:'EURJPY',name:'EUR/JPY',  emoji:'🇪🇺',price:162.20,tickVal:10,im:2500,desc:'Euro / Yen'},
+    {id:'EURCHF',name:'EUR/CHF',  emoji:'🇪🇺',price:0.9700,tickVal:10,im:2200,desc:'Euro / Franco'},
+    {id:'EURAUD',name:'EUR/AUD',  emoji:'🇪🇺',price:1.6550,tickVal:10,im:2200,desc:'Euro / AUD'},
+    {id:'EURCAD',name:'EUR/CAD',  emoji:'🇪🇺',price:1.4700,tickVal:10,im:2200,desc:'Euro / CAD'},
+    {id:'EURNZD',name:'EUR/NZD',  emoji:'🇪🇺',price:1.7900,tickVal:10,im:2300,desc:'Euro / NZD'},
+    {id:'EURNOK',name:'EUR/NOK',  emoji:'🇪🇺',price:11.800,tickVal:10,im:1800,desc:'Euro / Corona Noruega'},
+    {id:'EURSEK',name:'EUR/SEK',  emoji:'🇪🇺',price:11.450,tickVal:10,im:1800,desc:'Euro / Corona Sueca'},
+    {id:'EURDKK',name:'EUR/DKK',  emoji:'🇪🇺',price:7.4600,tickVal:10,im:1600,desc:'Euro / Corona Danesa'},
+    {id:'EURCZK',name:'EUR/CZK',  emoji:'🇪🇺',price:25.300,tickVal:10,im:1700,desc:'Euro / Corona Checa'},
+    {id:'EURHUF',name:'EUR/HUF',  emoji:'🇪🇺',price:395.0,tickVal:10,im:1800,desc:'Euro / Forint'},
+    {id:'EURPLN',name:'EUR/PLN',  emoji:'🇪🇺',price:4.2800,tickVal:10,im:1800,desc:'Euro / Zloty'},
+    {id:'EURRON',name:'EUR/RON',  emoji:'🇪🇺',price:4.9700,tickVal:10,im:1700,desc:'Euro / Leu'},
+    {id:'EURBGN',name:'EUR/BGN',  emoji:'🇪🇺',price:1.9558,tickVal:10,im:1500,desc:'Euro / Lev Bulgaria'},
+    {id:'EURHRK',name:'EUR/HRK',  emoji:'🇪🇺',price:7.5300,tickVal:10,im:1500,desc:'Euro / Kuna Croacia'},
+    {id:'EURRSD',name:'EUR/RSD',  emoji:'🇪🇺',price:117.0,tickVal:10,im:1500,desc:'Euro / Dinar Serbia'},
+    {id:'EURISK',name:'EUR/ISK',  emoji:'🇮🇸',price:150.0,tickVal:10,im:1400,desc:'Euro / Corona Islandia'},
+    {id:'EURTRY',name:'EUR/TRY',  emoji:'🇪🇺',price:35.20,tickVal:10,im:2000,desc:'Euro / Lira Turca'},
+    {id:'EURMXN',name:'EUR/MXN',  emoji:'🇪🇺',price:18.60,tickVal:10,im:2000,desc:'Euro / Peso Mex'},
+    {id:'EURBRL',name:'EUR/BRL',  emoji:'🇪🇺',price:5.480,tickVal:10,im:2200,desc:'Euro / Real Brasil'},
+    {id:'EURZAR',name:'EUR/ZAR',  emoji:'🇪🇺',price:20.25,tickVal:10,im:2200,desc:'Euro / Rand SA'},
+    {id:'EURSGD',name:'EUR/SGD',  emoji:'🇪🇺',price:1.4600,tickVal:10,im:1900,desc:'Euro / SGD'},
+    {id:'EURHKD',name:'EUR/HKD',  emoji:'🇪🇺',price:8.4800,tickVal:10,im:1700,desc:'Euro / HKD'},
+    {id:'EURCNH',name:'EUR/CNH',  emoji:'🇪🇺',price:7.8700,tickVal:10,im:2000,desc:'Euro / Yuan'},
+    {id:'EURINR',name:'EUR/INR',  emoji:'🇪🇺',price:90.60,tickVal:10,im:2000,desc:'Euro / Rupia India'},
+    {id:'EURKRW',name:'EUR/KRW',  emoji:'🇪🇺',price:1432,tickVal:10,im:2000,desc:'Euro / Won'},
+    {id:'EURILS',name:'EUR/ILS',  emoji:'🇪🇺',price:4.000,tickVal:10,im:1800,desc:'Euro / Shekel'},
+    {id:'EURMAD',name:'EUR/MAD',  emoji:'🇪🇺',price:10.80,tickVal:10,im:1600,desc:'Euro / Dirham Marruec'},
+    {id:'EURAED',name:'EUR/AED',  emoji:'🇪🇺',price:3.990,tickVal:10,im:1600,desc:'Euro / Dirham UAE'},
+    {id:'EURSAR',name:'EUR/SAR',  emoji:'🇪🇺',price:4.070,tickVal:10,im:1600,desc:'Euro / Riyal Saudi'},
+    {id:'EURKWD',name:'EUR/KWD',  emoji:'🇪🇺',price:0.333,tickVal:10,im:1900,desc:'Euro / Dinar Kuwait'},
+    {id:'EURTHB',name:'EUR/THB',  emoji:'🇪🇺',price:38.50,tickVal:10,im:1800,desc:'Euro / Baht Thai'},
+    {id:'EURMYR',name:'EUR/MYR',  emoji:'🇪🇺',price:5.150,tickVal:10,im:1800,desc:'Euro / Ringgit'},
+    {id:'EURPHP',name:'EUR/PHP',  emoji:'🇪🇺',price:60.80,tickVal:10,im:1700,desc:'Euro / Peso Filipino'},
+    {id:'EURIDR',name:'EUR/IDR',  emoji:'🇪🇺',price:16940,tickVal:10,im:1800,desc:'Euro / Rupia Indo'},
+    {id:'EURVND',name:'EUR/VND',  emoji:'🇪🇺',price:27300,tickVal:10,im:1400,desc:'Euro / Dong Vietnam'},
+    {id:'EURPKR',name:'EUR/PKR',  emoji:'🇪🇺',price:301,tickVal:10,im:1500,desc:'Euro / Rupia Pak'},
+    {id:'EURNGN',name:'EUR/NGN',  emoji:'🇪🇺',price:1670,tickVal:10,im:1400,desc:'Euro / Naira Nigeria'},
+    {id:'EUREGP',name:'EUR/EGP',  emoji:'🇪🇺',price:33.10,tickVal:10,im:1600,desc:'Euro / Libra Egipcia'},
+    {id:'EURKZT',name:'EUR/KZT',  emoji:'🇪🇺',price:486,tickVal:10,im:1500,desc:'Euro / Tenge Kazajstan'},
+    {id:'EURRUB',name:'EUR/RUB',  emoji:'🇪🇺',price:98.70,tickVal:10,im:2000,desc:'Euro / Rublo'},
+    {id:'EURUAH',name:'EUR/UAH',  emoji:'🇪🇺',price:41.25,tickVal:10,im:1500,desc:'Euro / Grivna'},
+    // ══ CRUCES GBP ═══════════════════════════════════════════════
+    {id:'GBPJPY',name:'GBP/JPY',  emoji:'🇬🇧',price:189.50,tickVal:10,im:2800,desc:'Libra / Yen'},
+    {id:'GBPCHF',name:'GBP/CHF',  emoji:'🇬🇧',price:1.1350,tickVal:10,im:2300,desc:'Libra / Franco'},
+    {id:'GBPAUD',name:'GBP/AUD',  emoji:'🇬🇧',price:1.9350,tickVal:10,im:2400,desc:'Libra / AUD'},
+    {id:'GBPCAD',name:'GBP/CAD',  emoji:'🇬🇧',price:1.7200,tickVal:10,im:2400,desc:'Libra / CAD'},
+    {id:'GBPNZD',name:'GBP/NZD',  emoji:'🇬🇧',price:2.1000,tickVal:10,im:2500,desc:'Libra / NZD'},
+    {id:'GBPNOK',name:'GBP/NOK',  emoji:'🇬🇧',price:13.80,tickVal:10,im:2000,desc:'Libra / Corona Nor'},
+    {id:'GBPSEK',name:'GBP/SEK',  emoji:'🇬🇧',price:13.40,tickVal:10,im:2000,desc:'Libra / Corona Sue'},
+    {id:'GBPDKK',name:'GBP/DKK',  emoji:'🇬🇧',price:8.790,tickVal:10,im:1800,desc:'Libra / Corona Din'},
+    {id:'GBPCZK',name:'GBP/CZK',  emoji:'🇬🇧',price:29.60,tickVal:10,im:1900,desc:'Libra / Corona Checa'},
+    {id:'GBPHUF',name:'GBP/HUF',  emoji:'🇬🇧',price:462,tickVal:10,im:2000,desc:'Libra / Forint'},
+    {id:'GBPPLN',name:'GBP/PLN',  emoji:'🇬🇧',price:5.140,tickVal:10,im:2000,desc:'Libra / Zloty'},
+    {id:'GBPTRY',name:'GBP/TRY',  emoji:'🇬🇧',price:41.20,tickVal:10,im:2200,desc:'Libra / Lira Turca'},
+    {id:'GBPMXN',name:'GBP/MXN',  emoji:'🇬🇧',price:21.76,tickVal:10,im:2200,desc:'Libra / Peso Mex'},
+    {id:'GBPZAR',name:'GBP/ZAR',  emoji:'🇬🇧',price:23.70,tickVal:10,im:2400,desc:'Libra / Rand SA'},
+    {id:'GBPSGD',name:'GBP/SGD',  emoji:'🇬🇧',price:1.7100,tickVal:10,im:2100,desc:'Libra / SGD'},
+    {id:'GBPHKD',name:'GBP/HKD',  emoji:'🇬🇧',price:9.920,tickVal:10,im:1900,desc:'Libra / HKD'},
+    {id:'GBPCNH',name:'GBP/CNH',  emoji:'🇬🇧',price:9.200,tickVal:10,im:2200,desc:'Libra / Yuan'},
+    {id:'GBPINR',name:'GBP/INR',  emoji:'🇬🇧',price:106,tickVal:10,im:2200,desc:'Libra / Rupia India'},
+    {id:'GBPILS',name:'GBP/ILS',  emoji:'🇬🇧',price:4.680,tickVal:10,im:1900,desc:'Libra / Shekel'},
+    {id:'GBPBRL',name:'GBP/BRL',  emoji:'🇬🇧',price:6.410,tickVal:10,im:2400,desc:'Libra / Real'},
+    {id:'GBPTHB',name:'GBP/THB',  emoji:'🇬🇧',price:45.00,tickVal:10,im:2000,desc:'Libra / Baht'},
+    // ══ CRUCES AUD ═══════════════════════════════════════════════
+    {id:'AUDJPY',name:'AUD/JPY',  emoji:'🇦🇺',price:98.00,tickVal:10,im:2000,desc:'AUD / Yen'},
+    {id:'AUDCHF',name:'AUD/CHF',  emoji:'🇦🇺',price:0.5850,tickVal:10,im:1500,desc:'AUD / Franco'},
+    {id:'AUDCAD',name:'AUD/CAD',  emoji:'🇦🇺',price:0.8900,tickVal:10,im:1600,desc:'AUD / CAD'},
+    {id:'AUDNZD',name:'AUD/NZD',  emoji:'🇦🇺',price:1.0800,tickVal:10,im:1600,desc:'AUD / NZD'},
+    {id:'AUDSGD',name:'AUD/SGD',  emoji:'🇦🇺',price:0.8800,tickVal:10,im:1600,desc:'AUD / SGD'},
+    {id:'AUDHKD',name:'AUD/HKD',  emoji:'🇦🇺',price:5.120,tickVal:10,im:1500,desc:'AUD / HKD'},
+    {id:'AUDCNH',name:'AUD/CNH',  emoji:'🇦🇺',price:4.750,tickVal:10,im:1600,desc:'AUD / Yuan'},
+    {id:'AUDMXN',name:'AUD/MXN',  emoji:'🇦🇺',price:11.25,tickVal:10,im:1700,desc:'AUD / Peso Mex'},
+    {id:'AUDZAR',name:'AUD/ZAR',  emoji:'🇦🇺',price:12.23,tickVal:10,im:1800,desc:'AUD / Rand SA'},
+    {id:'AUDNOK',name:'AUD/NOK',  emoji:'🇦🇺',price:7.040,tickVal:10,im:1600,desc:'AUD / Corona Nor'},
+    {id:'AUDSEK',name:'AUD/SEK',  emoji:'🇦🇺',price:6.850,tickVal:10,im:1600,desc:'AUD / Corona Sue'},
+    {id:'AUDPLN',name:'AUD/PLN',  emoji:'🇦🇺',price:2.650,tickVal:10,im:1600,desc:'AUD / Zloty'},
+    {id:'AUDTRY',name:'AUD/TRY',  emoji:'🇦🇺',price:21.30,tickVal:10,im:1800,desc:'AUD / Lira Turca'},
+    {id:'AUDTHB',name:'AUD/THB',  emoji:'🇦🇺',price:23.00,tickVal:10,im:1600,desc:'AUD / Baht'},
+    {id:'AUDINR',name:'AUD/INR',  emoji:'🇦🇺',price:54.70,tickVal:10,im:1700,desc:'AUD / Rupia India'},
+    // ══ CRUCES NZD ═══════════════════════════════════════════════
+    {id:'NZDJPY',name:'NZD/JPY',  emoji:'🇳🇿',price:90.50,tickVal:10,im:1800,desc:'NZD / Yen'},
+    {id:'NZDCHF',name:'NZD/CHF',  emoji:'🇳🇿',price:0.5500,tickVal:10,im:1400,desc:'NZD / Franco'},
+    {id:'NZDCAD',name:'NZD/CAD',  emoji:'🇳🇿',price:0.8200,tickVal:10,im:1500,desc:'NZD / CAD'},
+    {id:'NZDSGD',name:'NZD/SGD',  emoji:'🇳🇿',price:0.8150,tickVal:10,im:1500,desc:'NZD / SGD'},
+    {id:'NZDHKD',name:'NZD/HKD',  emoji:'🇳🇿',price:4.730,tickVal:10,im:1400,desc:'NZD / HKD'},
+    {id:'NZDCNH',name:'NZD/CNH',  emoji:'🇳🇿',price:4.390,tickVal:10,im:1500,desc:'NZD / Yuan'},
+    {id:'NZDMXN',name:'NZD/MXN',  emoji:'🇳🇿',price:10.38,tickVal:10,im:1600,desc:'NZD / Peso Mex'},
+    {id:'NZDZAR',name:'NZD/ZAR',  emoji:'🇳🇿',price:11.30,tickVal:10,im:1600,desc:'NZD / Rand SA'},
+    // ══ CRUCES CHF ═══════════════════════════════════════════════
+    {id:'CHFJPY',name:'CHF/JPY',  emoji:'🇨🇭',price:167.0,tickVal:10,im:2500,desc:'Franco / Yen'},
+    {id:'CHFNOK',name:'CHF/NOK',  emoji:'🇨🇭',price:12.02,tickVal:10,im:1900,desc:'Franco / Corona Nor'},
+    {id:'CHFSEK',name:'CHF/SEK',  emoji:'🇨🇭',price:11.68,tickVal:10,im:1900,desc:'Franco / Corona Sue'},
+    {id:'CHFSGD',name:'CHF/SGD',  emoji:'🇨🇭',price:1.5020,tickVal:10,im:2000,desc:'Franco / SGD'},
+    {id:'CHFHKD',name:'CHF/HKD',  emoji:'🇨🇭',price:8.740,tickVal:10,im:1700,desc:'Franco / HKD'},
+    {id:'CHFPLN',name:'CHF/PLN',  emoji:'🇨🇭',price:4.520,tickVal:10,im:1900,desc:'Franco / Zloty'},
+    {id:'CHFCZK',name:'CHF/CZK',  emoji:'🇨🇭',price:25.94,tickVal:10,im:1800,desc:'Franco / Corona Checa'},
+    {id:'CHFTRY',name:'CHF/TRY',  emoji:'🇨🇭',price:36.30,tickVal:10,im:2100,desc:'Franco / Lira Turca'},
+    {id:'CHFZAR',name:'CHF/ZAR',  emoji:'🇨🇭',price:20.85,tickVal:10,im:2100,desc:'Franco / Rand SA'},
+    {id:'CHFCNH',name:'CHF/CNH',  emoji:'🇨🇭',price:8.100,tickVal:10,im:2000,desc:'Franco / Yuan'},
+    {id:'CHFINR',name:'CHF/INR',  emoji:'🇨🇭',price:93.30,tickVal:10,im:2000,desc:'Franco / Rupia India'},
+    // ══ CRUCES CAD ═══════════════════════════════════════════════
+    {id:'CADJPY',name:'CAD/JPY',  emoji:'🇨🇦',price:110.5,tickVal:10,im:2000,desc:'CAD / Yen'},
+    {id:'CADCHF',name:'CAD/CHF',  emoji:'🇨🇦',price:0.6610,tickVal:10,im:1700,desc:'CAD / Franco'},
+    {id:'CADNOK',name:'CAD/NOK',  emoji:'🇨🇦',price:7.940,tickVal:10,im:1700,desc:'CAD / Corona Nor'},
+    {id:'CADSEK',name:'CAD/SEK',  emoji:'🇨🇦',price:7.720,tickVal:10,im:1700,desc:'CAD / Corona Sue'},
+    {id:'CADSGD',name:'CAD/SGD',  emoji:'🇨🇦',price:0.9920,tickVal:10,im:1600,desc:'CAD / SGD'},
+    {id:'CADHKD',name:'CAD/HKD',  emoji:'🇨🇦',price:5.770,tickVal:10,im:1500,desc:'CAD / HKD'},
+    {id:'CADCNH',name:'CAD/CNH',  emoji:'🇨🇦',price:5.350,tickVal:10,im:1700,desc:'CAD / Yuan'},
+    {id:'CADMXN',name:'CAD/MXN',  emoji:'🇨🇦',price:12.65,tickVal:10,im:1700,desc:'CAD / Peso Mex'},
+    {id:'CADZAR',name:'CAD/ZAR',  emoji:'🇨🇦',price:13.77,tickVal:10,im:1700,desc:'CAD / Rand SA'},
+    // ══ USD EXOTICOS COMPLETOS ════════════════════════════════════
+    {id:'USDBRL',name:'USD/BRL',  emoji:'🇧🇷',price:5.050,tickVal:10,im:2500,desc:'Dolar / Real Brasil'},
+    {id:'USDMXN',name:'USD/MXN',  emoji:'🇲🇽',price:17.15,tickVal:10,im:2100,desc:'Dolar / Peso Mex'},
+    {id:'USDCOP',name:'USD/COP',  emoji:'🇨🇴',price:4100,tickVal:10,im:2000,desc:'Dolar / Peso Col'},
+    {id:'USDARS',name:'USD/ARS',  emoji:'🇦🇷',price:890,tickVal:10,im:1500,desc:'Dolar / Peso Arg'},
+    {id:'USDCLP',name:'USD/CLP',  emoji:'🇨🇱',price:950,tickVal:10,im:1800,desc:'Dolar / Peso Chile'},
+    {id:'USDPEN',name:'USD/PEN',  emoji:'🇵🇪',price:3.750,tickVal:10,im:1600,desc:'Dolar / Sol Peru'},
+    {id:'USDPYG',name:'USD/PYG',  emoji:'🇵🇾',price:7280,tickVal:10,im:1400,desc:'Dolar / Guarani'},
+    {id:'USDUYU',name:'USD/UYU',  emoji:'🇺🇾',price:38.50,tickVal:10,im:1500,desc:'Dolar / Peso Uruguay'},
+    {id:'USDVEF',name:'USD/VES',  emoji:'🇻🇪',price:36.50,tickVal:10,im:1400,desc:'Dolar / Bolivar'},
+    {id:'USDGTQ',name:'USD/GTQ',  emoji:'🇬🇹',price:7.780,tickVal:10,im:1400,desc:'Dolar / Quetzal Guat'},
+    {id:'USDHNL',name:'USD/HNL',  emoji:'🇭🇳',price:24.65,tickVal:10,im:1400,desc:'Dolar / Lempira Honduras'},
+    {id:'USDNIC',name:'USD/NIO',  emoji:'🇳🇮',price:36.60,tickVal:10,im:1400,desc:'Dolar / Cordoba Nica'},
+    {id:'USDCRC',name:'USD/CRC',  emoji:'🇨🇷',price:516,tickVal:10,im:1400,desc:'Dolar / Colon C.Rica'},
+    {id:'USDPAB',name:'USD/PAB',  emoji:'🇵🇦',price:1.000,tickVal:10,im:1400,desc:'Dolar / Balboa Panama'},
+    {id:'USDDOP',name:'USD/DOP',  emoji:'🇩🇴',price:58.70,tickVal:10,im:1400,desc:'Dolar / Peso Domin'},
+    {id:'USDHTG',name:'USD/HTG',  emoji:'🇭🇹',price:131,tickVal:10,im:1300,desc:'Dolar / Gourde Haiti'},
+    {id:'USDJMD',name:'USD/JMD',  emoji:'🇯🇲',price:155,tickVal:10,im:1300,desc:'Dolar / Dolar Jamaica'},
+    {id:'USDTTD',name:'USD/TTD',  emoji:'🇹🇹',price:6.790,tickVal:10,im:1300,desc:'Dolar / Dolar Trinidad'},
+    {id:'USDBBD',name:'USD/BBD',  emoji:'🇧🇧',price:2.000,tickVal:10,im:1300,desc:'Dolar / Dolar Barbados'},
+    {id:'USDXCD',name:'USD/XCD',  emoji:'🇦🇬',price:2.700,tickVal:10,im:1300,desc:'Dolar / Dolar Caribe E'},
+    {id:'USDZAR',name:'USD/ZAR',  emoji:'🇿🇦',price:18.65,tickVal:10,im:2200,desc:'Dolar / Rand SA'},
+    {id:'USDNOK',name:'USD/NOK',  emoji:'🇳🇴',price:10.75,tickVal:10,im:1800,desc:'Dolar / Corona Nor'},
+    {id:'USDSEK',name:'USD/SEK',  emoji:'🇸🇪',price:10.45,tickVal:10,im:1800,desc:'Dolar / Corona Sue'},
+    {id:'USDDKK',name:'USD/DKK',  emoji:'🇩🇰',price:6.900,tickVal:10,im:1600,desc:'Dolar / Corona Din'},
+    {id:'USDISK',name:'USD/ISK',  emoji:'🇮🇸',price:137,tickVal:10,im:1500,desc:'Dolar / Corona Islandia'},
+    {id:'USDTRY',name:'USD/TRY',  emoji:'🇹🇷',price:32.50,tickVal:10,im:2000,desc:'Dolar / Lira Turca'},
+    {id:'USDRUB',name:'USD/RUB',  emoji:'🇷🇺',price:91.00,tickVal:10,im:2000,desc:'Dolar / Rublo'},
+    {id:'USDSGD',name:'USD/SGD',  emoji:'🇸🇬',price:1.345,tickVal:10,im:1800,desc:'Dolar / SGD'},
+    {id:'USDHKD',name:'USD/HKD',  emoji:'🇭🇰',price:7.820,tickVal:10,im:1500,desc:'Dolar / HKD'},
+    {id:'USDCNH',name:'USD/CNH',  emoji:'🇨🇳',price:7.250,tickVal:10,im:2000,desc:'Dolar / Yuan Offshore'},
+    {id:'USDCNY',name:'USD/CNY',  emoji:'🇨🇳',price:7.240,tickVal:10,im:1800,desc:'Dolar / Yuan Onshore'},
+    {id:'USDINR',name:'USD/INR',  emoji:'🇮🇳',price:83.50,tickVal:10,im:2000,desc:'Dolar / Rupia India'},
+    {id:'USDKRW',name:'USD/KRW',  emoji:'🇰🇷',price:1320,tickVal:10,im:2000,desc:'Dolar / Won Coreano'},
+    {id:'USDTHB',name:'USD/THB',  emoji:'🇹🇭',price:35.50,tickVal:10,im:1800,desc:'Dolar / Baht Thai'},
+    {id:'USDMYR',name:'USD/MYR',  emoji:'🇲🇾',price:4.750,tickVal:10,im:1800,desc:'Dolar / Ringgit'},
+    {id:'USDIDR',name:'USD/IDR',  emoji:'🇮🇩',price:15600,tickVal:10,im:1800,desc:'Dolar / Rupia Indo'},
+    {id:'USDPHP',name:'USD/PHP',  emoji:'🇵🇭',price:56.00,tickVal:10,im:1700,desc:'Dolar / Peso Filipino'},
+    {id:'USDVND',name:'USD/VND',  emoji:'🇻🇳',price:25200,tickVal:10,im:1400,desc:'Dolar / Dong Vietnam'},
+    {id:'USDKHR',name:'USD/KHR',  emoji:'🇰🇭',price:4100,tickVal:10,im:1300,desc:'Dolar / Riel Camboya'},
+    {id:'USDLAK',name:'USD/LAK',  emoji:'🇱🇦',price:21500,tickVal:10,im:1300,desc:'Dolar / Kip Laos'},
+    {id:'USDMMK',name:'USD/MMK',  emoji:'🇲🇲',price:2100,tickVal:10,im:1300,desc:'Dolar / Kyat Myanmar'},
+    {id:'USDBND',name:'USD/BND',  emoji:'🇧🇳',price:1.345,tickVal:10,im:1500,desc:'Dolar / Dolar Brunei'},
+    {id:'USDTWD',name:'USD/TWD',  emoji:'🇹🇼',price:31.90,tickVal:10,im:1700,desc:'Dolar / Dolar Taiwan'},
+    {id:'USDPKR',name:'USD/PKR',  emoji:'🇵🇰',price:278,tickVal:10,im:1500,desc:'Dolar / Rupia Pak'},
+    {id:'USDBDT',name:'USD/BDT',  emoji:'🇧🇩',price:109,tickVal:10,im:1400,desc:'Dolar / Taka Bangladesh'},
+    {id:'USDLKR',name:'USD/LKR',  emoji:'🇱🇰',price:312,tickVal:10,im:1400,desc:'Dolar / Rupia Sri Lanka'},
+    {id:'USDNPR',name:'USD/NPR',  emoji:'🇳🇵',price:133,tickVal:10,im:1300,desc:'Dolar / Rupia Nepal'},
+    {id:'USDBTN',name:'USD/BTN',  emoji:'🇧🇹',price:83.50,tickVal:10,im:1300,desc:'Dolar / Ngultrum Butan'},
+    {id:'USDAFN',name:'USD/AFN',  emoji:'🇦🇫',price:71.50,tickVal:10,im:1300,desc:'Dolar / Afghani'},
+    {id:'USDIQD',name:'USD/IQD',  emoji:'🇮🇶',price:1310,tickVal:10,im:1400,desc:'Dolar / Dinar Irak'},
+    {id:'USDIRR',name:'USD/IRR',  emoji:'🇮🇷',price:42000,tickVal:10,im:1300,desc:'Dolar / Rial Iran'},
+    {id:'USDJOD',name:'USD/JOD',  emoji:'🇯🇴',price:0.709,tickVal:10,im:1500,desc:'Dolar / Dinar Jordania'},
+    {id:'USDKWD',name:'USD/KWD',  emoji:'🇰🇼',price:0.307,tickVal:10,im:2000,desc:'Dolar / Dinar Kuwait'},
+    {id:'USDOMR',name:'USD/OMR',  emoji:'🇴🇲',price:0.385,tickVal:10,im:1600,desc:'Dolar / Riyal Oman'},
+    {id:'USDBHD',name:'USD/BHD',  emoji:'🇧🇭',price:0.376,tickVal:10,im:1600,desc:'Dolar / Dinar Bahrein'},
+    {id:'USDAED',name:'USD/AED',  emoji:'🇦🇪',price:3.673,tickVal:10,im:1600,desc:'Dolar / Dirham UAE'},
+    {id:'USDSAR',name:'USD/SAR',  emoji:'🇸🇦',price:3.750,tickVal:10,im:1600,desc:'Dolar / Riyal Saudi'},
+    {id:'USDQAR',name:'USD/QAR',  emoji:'🇶🇦',price:3.640,tickVal:10,im:1600,desc:'Dolar / Riyal Qatar'},
+    {id:'USDYEM',name:'USD/YER',  emoji:'🇾🇪',price:250,tickVal:10,im:1300,desc:'Dolar / Rial Yemen'},
+    {id:'USDILS',name:'USD/ILS',  emoji:'🇮🇱',price:3.680,tickVal:10,im:1700,desc:'Dolar / Shekel Israel'},
+    {id:'USDLBP',name:'USD/LBP',  emoji:'🇱🇧',price:89500,tickVal:10,im:1300,desc:'Dolar / Libra Libano'},
+    {id:'USDSYP',name:'USD/SYP',  emoji:'🇸🇾',price:2515,tickVal:10,im:1300,desc:'Dolar / Libra Siria'},
+    {id:'USDTND',name:'USD/TND',  emoji:'🇹🇳',price:3.120,tickVal:10,im:1500,desc:'Dolar / Dinar Tunisia'},
+    {id:'USDMAD',name:'USD/MAD',  emoji:'🇲🇦',price:9.950,tickVal:10,im:1500,desc:'Dolar / Dirham Marruec'},
+    {id:'USDDZA',name:'USD/DZD',  emoji:'🇩🇿',price:134,tickVal:10,im:1400,desc:'Dolar / Dinar Argelia'},
+    {id:'USDLYD',name:'USD/LYD',  emoji:'🇱🇾',price:4.830,tickVal:10,im:1400,desc:'Dolar / Dinar Libia'},
+    {id:'USDSDG',name:'USD/SDG',  emoji:'🇸🇩',price:601,tickVal:10,im:1300,desc:'Dolar / Libra Sudan'},
+    {id:'USDEGP',name:'USD/EGP',  emoji:'🇪🇬',price:30.50,tickVal:10,im:1600,desc:'Dolar / Libra Egipcia'},
+    {id:'USDETB',name:'USD/ETB',  emoji:'🇪🇹',price:56.50,tickVal:10,im:1400,desc:'Dolar / Birr Etiopia'},
+    {id:'USDKES',name:'USD/KES',  emoji:'🇰🇪',price:128,tickVal:10,im:1400,desc:'Dolar / Chelin Kenia'},
+    {id:'USDUGX',name:'USD/UGX',  emoji:'🇺🇬',price:3770,tickVal:10,im:1300,desc:'Dolar / Chelin Uganda'},
+    {id:'USDTZA',name:'USD/TZS',  emoji:'🇹🇿',price:2520,tickVal:10,im:1300,desc:'Dolar / Chelin Tanzania'},
+    {id:'USDNGN',name:'USD/NGN',  emoji:'🇳🇬',price:1540,tickVal:10,im:1400,desc:'Dolar / Naira Nigeria'},
+    {id:'USDGHC',name:'USD/GHS',  emoji:'🇬🇭',price:13.50,tickVal:10,im:1400,desc:'Dolar / Cedi Ghana'},
+    {id:'USDZWL',name:'USD/ZWL',  emoji:'🇿🇼',price:360,tickVal:10,im:1200,desc:'Dolar / Dolar Zimb'},
+    {id:'USDBWP',name:'USD/BWP',  emoji:'🇧🇼',price:13.60,tickVal:10,im:1400,desc:'Dolar / Pula Botswana'},
+    {id:'USDZMW',name:'USD/ZMW',  emoji:'🇿🇲',price:26.80,tickVal:10,im:1400,desc:'Dolar / Kwacha Zambia'},
+    {id:'USDMWK',name:'USD/MWK',  emoji:'🇲🇼',price:1710,tickVal:10,im:1300,desc:'Dolar / Kwacha Malawi'},
+    {id:'USDMZN',name:'USD/MZN',  emoji:'🇲🇿',price:63.50,tickVal:10,im:1300,desc:'Dolar / Metical Mozam'},
+    {id:'USDAOA',name:'USD/AOA',  emoji:'🇦🇴',price:840,tickVal:10,im:1300,desc:'Dolar / Kwanza Angola'},
+    {id:'USDRWF',name:'USD/RWF',  emoji:'🇷🇼',price:1290,tickVal:10,im:1300,desc:'Dolar / Franco Ruanda'},
+    {id:'USDCDF',name:'USD/CDF',  emoji:'🇨🇩',price:2760,tickVal:10,im:1200,desc:'Dolar / Franco Congo'},
+    {id:'USDXOF',name:'USD/XOF',  emoji:'🌍',price:617,tickVal:10,im:1300,desc:'Dolar / Franco CFA Oeste'},
+    {id:'USDXAF',name:'USD/XAF',  emoji:'🌍',price:617,tickVal:10,im:1300,desc:'Dolar / Franco CFA Centro'},
+    {id:'USDCVE',name:'USD/CVE',  emoji:'🇨🇻',price:104,tickVal:10,im:1200,desc:'Dolar / Escudo C.Verde'},
+    {id:'USDGNF',name:'USD/GNF',  emoji:'🇬🇳',price:8580,tickVal:10,im:1200,desc:'Dolar / Franco Guinea'},
+    {id:'USDMGF',name:'USD/MGA',  emoji:'🇲🇬',price:4590,tickVal:10,im:1200,desc:'Dolar / Ariary Madagascar'},
+    {id:'USDKZT',name:'USD/KZT',  emoji:'🇰🇿',price:448,tickVal:10,im:1500,desc:'Dolar / Tenge Kazajstan'},
+    {id:'USDUAH',name:'USD/UAH',  emoji:'🇺🇦',price:38.00,tickVal:10,im:1500,desc:'Dolar / Grivna Ucrania'},
+    {id:'USDUZS',name:'USD/UZS',  emoji:'🇺🇿',price:12600,tickVal:10,im:1400,desc:'Dolar / Som Uzbekistan'},
+    {id:'USDCZK',name:'USD/CZK',  emoji:'🇨🇿',price:23.20,tickVal:10,im:1700,desc:'Dolar / Corona Checa'},
+    {id:'USDHUF',name:'USD/HUF',  emoji:'🇭🇺',price:363,tickVal:10,im:1700,desc:'Dolar / Forint Hungria'},
+    {id:'USDPLN',name:'USD/PLN',  emoji:'🇵🇱',price:4.050,tickVal:10,im:1700,desc:'Dolar / Zloty Polonia'},
+    {id:'USDRON',name:'USD/RON',  emoji:'🇷🇴',price:4.700,tickVal:10,im:1700,desc:'Dolar / Leu Rumania'},
+    {id:'USDBGN',name:'USD/BGN',  emoji:'🇧🇬',price:1.820,tickVal:10,im:1600,desc:'Dolar / Lev Bulgaria'},
+    {id:'USDHRK',name:'USD/HRK',  emoji:'🇭🇷',price:7.000,tickVal:10,im:1600,desc:'Dolar / Kuna Croacia'},
+    {id:'USDRSD',name:'USD/RSD',  emoji:'🇷🇸',price:107,tickVal:10,im:1500,desc:'Dolar / Dinar Serbia'},
+    {id:'USDBAM',name:'USD/BAM',  emoji:'🇧🇦',price:1.820,tickVal:10,im:1500,desc:'Dolar / Marco Bosnia'},
+    {id:'USDMKD',name:'USD/MKD',  emoji:'🇲🇰',price:57.50,tickVal:10,im:1400,desc:'Dolar / Denar Macedonia'},
+    {id:'USDINR',name:'USD/INR',  emoji:'🇮🇳',price:83.50,tickVal:10,im:2000,desc:'Dolar / Rupia India'},
+    {id:'USDALL',name:'USD/ALL',  emoji:'🇦🇱',price:95.00,tickVal:10,im:1400,desc:'Dolar / Lek Albania'},
+    {id:'USDMDL',name:'USD/MDL',  emoji:'🇲🇩',price:17.80,tickVal:10,im:1400,desc:'Dolar / Leu Moldova'},
+    {id:'USDGEL',name:'USD/GEL',  emoji:'🇬🇪',price:2.670,tickVal:10,im:1500,desc:'Dolar / Lari Georgia'},
+    {id:'USDAMD',name:'USD/AMD',  emoji:'🇦🇲',price:400,tickVal:10,im:1400,desc:'Dolar / Dram Armenia'},
+    {id:'USDAZN',name:'USD/AZN',  emoji:'🇦🇿',price:1.700,tickVal:10,im:1400,desc:'Dolar / Manat Azerbaiyan'},
+    {id:'USDKGS',name:'USD/KGS',  emoji:'🇰🇬',price:89.00,tickVal:10,im:1300,desc:'Dolar / Som Kirguistan'},
+    {id:'USDTJS',name:'USD/TJS',  emoji:'🇹🇯',price:10.90,tickVal:10,im:1300,desc:'Dolar / Somoni Tayikistan'},
+    {id:'USDTMT',name:'USD/TMT',  emoji:'🇹🇲',price:3.500,tickVal:10,im:1300,desc:'Dolar / Manat Turkmenistan'},
+    {id:'USDMNT',name:'USD/MNT',  emoji:'🇲🇳',price:3380,tickVal:10,im:1300,desc:'Dolar / Tugrik Mongolia'},
+    {id:'USDKPW',name:'USD/KPW',  emoji:'🇰🇵',price:900,tickVal:10,im:1200,desc:'Dolar / Won Corea Norte'},
+    // ══ CRUCES EXOTICOS ══════════════════════════════════════════
+    {id:'GBPZAR',name:'GBP/ZAR',  emoji:'🇬🇧',price:23.70,tickVal:10,im:2400,desc:'Libra / Rand SA'},
+    {id:'GBPTRY',name:'GBP/TRY',  emoji:'🇬🇧',price:41.20,tickVal:10,im:2200,desc:'Libra / Lira Turca'},
+    {id:'GBPMXN',name:'GBP/MXN',  emoji:'🇬🇧',price:21.76,tickVal:10,im:2200,desc:'Libra / Peso Mex'},
+    {id:'GBPSGD',name:'GBP/SGD',  emoji:'🇬🇧',price:1.710,tickVal:10,im:2100,desc:'Libra / SGD'},
+    {id:'GBPCNH',name:'GBP/CNH',  emoji:'🇬🇧',price:9.200,tickVal:10,im:2200,desc:'Libra / Yuan'},
+    {id:'GBPINR',name:'GBP/INR',  emoji:'🇬🇧',price:106,tickVal:10,im:2200,desc:'Libra / Rupia India'},
+    {id:'GBPBRL',name:'GBP/BRL',  emoji:'🇬🇧',price:6.410,tickVal:10,im:2400,desc:'Libra / Real'},
+    {id:'ZARJPY',name:'ZAR/JPY',  emoji:'🇿🇦',price:8.010,tickVal:10,im:1800,desc:'Rand SA / Yen'},
+    {id:'NOKJPY',name:'NOK/JPY',  emoji:'🇳🇴',price:13.95,tickVal:10,im:1600,desc:'Corona Nor / Yen'},
+    {id:'SEKJPY',name:'SEK/JPY',  emoji:'🇸🇪',price:14.35,tickVal:10,im:1600,desc:'Corona Sue / Yen'},
+    {id:'DKKJPY',name:'DKK/JPY',  emoji:'🇩🇰',price:21.97,tickVal:10,im:1500,desc:'Corona Din / Yen'},
+    {id:'SGDJPY',name:'SGD/JPY',  emoji:'🇸🇬',price:111.2,tickVal:10,im:1900,desc:'SGD / Yen'},
+    {id:'HKDJPY',name:'HKD/JPY',  emoji:'🇭🇰',price:19.14,tickVal:10,im:1500,desc:'HKD / Yen'},
+    {id:'CNHJPY',name:'CNH/JPY',  emoji:'🇨🇳',price:20.63,tickVal:10,im:1700,desc:'Yuan / Yen'},
+    {id:'MXNJPY',name:'MXN/JPY',  emoji:'🇲🇽',price:8.730,tickVal:10,im:1700,desc:'Peso Mex / Yen'},
+    {id:'TRYJPY',name:'TRY/JPY',  emoji:'🇹🇷',price:4.590,tickVal:10,im:1700,desc:'Lira / Yen'},
+    {id:'SGDHKD',name:'SGD/HKD',  emoji:'🇸🇬',price:5.810,tickVal:10,im:1500,desc:'SGD / HKD'},
+    {id:'CNHSGD',name:'CNH/SGD',  emoji:'🇨🇳',price:0.1856,tickVal:10,im:1500,desc:'Yuan / SGD'},
+    {id:'TRYMXN',name:'TRY/MXN',  emoji:'🇹🇷',price:0.528,tickVal:10,im:1500,desc:'Lira / Peso Mex'},
+    {id:'BRLJPY',name:'BRL/JPY',  emoji:'🇧🇷',price:29.65,tickVal:10,im:1800,desc:'Real / Yen'},
+    {id:'ZARSGD',name:'ZAR/SGD',  emoji:'🇿🇦',price:0.0720,tickVal:10,im:1400,desc:'Rand / SGD'},
+    {id:'NOKDKK',name:'NOK/DKK',  emoji:'🇳🇴',price:0.643,tickVal:10,im:1400,desc:'Corona Nor / Din'},
+    {id:'SEKSEK',name:'SEK/DKK',  emoji:'🇸🇪',price:0.663,tickVal:10,im:1400,desc:'Corona Sue / Din'},
+    // ══ XAU XAG (Spot FX) ════════════════════════════════════════
+    {id:'XAUUSD',name:'XAU/USD Spot',emoji:'🥇',price:2050,tickVal:1,im:2000,desc:'Oro Spot / Dolar'},
+    {id:'XAGUSD',name:'XAG/USD Spot',emoji:'🥈',price:23.50,tickVal:1,im:800,desc:'Plata Spot / Dolar'},
+    {id:'XPTUSD',name:'XPT/USD Spot',emoji:'⬜',price:950,tickVal:1,im:1200,desc:'Platino Spot / Dolar'},
+    {id:'XPDUSD',name:'XPD/USD Spot',emoji:'🔘',price:950,tickVal:1,im:1500,desc:'Paladio Spot / Dolar'},
+    {id:'XAUEUR',name:'XAU/EUR Spot',emoji:'🥇',price:1900,tickVal:1,im:1900,desc:'Oro Spot / Euro'},
+    {id:'XAUGBP',name:'XAU/GBP Spot',emoji:'🥇',price:1640,tickVal:1,im:1650,desc:'Oro Spot / Libra'},
+    {id:'XAUJPY',name:'XAU/JPY Spot',emoji:'🥇',price:305000,tickVal:1,im:2500,desc:'Oro Spot / Yen'},
+    {id:'XAUCHF',name:'XAU/CHF Spot',emoji:'🥇',price:1837,tickVal:1,im:1850,desc:'Oro Spot / Franco'},
+    {id:'XAUAUD',name:'XAU/AUD Spot',emoji:'🥇',price:3130,tickVal:1,im:2100,desc:'Oro Spot / AUD'},
+    {id:'XAUCAD',name:'XAU/CAD Spot',emoji:'🥇',price:2778,tickVal:1,im:2000,desc:'Oro Spot / CAD'},
+    {id:'XAUCNH',name:'XAU/CNH Spot',emoji:'🥇',price:14863,tickVal:1,im:2200,desc:'Oro Spot / Yuan'},
+    {id:'XAUSGD',name:'XAU/SGD Spot',emoji:'🥇',price:2758,tickVal:1,im:2000,desc:'Oro Spot / SGD'},
+    {id:'XAUHKD',name:'XAU/HKD Spot',emoji:'🥇',price:16031,tickVal:1,im:2000,desc:'Oro Spot / HKD'},
+    {id:'XAGINR',name:'XAG/INR Spot',emoji:'🥈',price:1960,tickVal:1,im:900,desc:'Plata Spot / Rupia'},
+  ],
+
+
+  metals:[
+    // ── ORO ──
+    {id:'GC',    name:'Oro Futuro',         emoji:'🥇', price:2050,  tickVal:10,   im:8200,  desc:'100 onzas troy'},
+    {id:'MGC',   name:'Micro Oro',          emoji:'🥇', price:2050,  tickVal:1,    im:820,   desc:'10 onzas troy'},
+    {id:'XAUUSD',name:'Spot Oro/USD',       emoji:'🥇', price:2050,  tickVal:1,    im:2000,  desc:'1 onza spot'},
+    {id:'XAUEUR',name:'Oro/EUR',            emoji:'🥇', price:1900,  tickVal:1,    im:1900,  desc:'1 onza en Euros'},
+    {id:'XAUGBP',name:'Oro/GBP',            emoji:'🥇', price:1650,  tickVal:1,    im:1650,  desc:'1 onza en Libras'},
+    {id:'XAUJPY',name:'Oro/JPY',            emoji:'🥇', price:310000,tickVal:1,    im:3000,  desc:'1 onza en Yenes'},
+    {id:'XAUCHF',name:'Oro/CHF',            emoji:'🥇', price:1850,  tickVal:1,    im:1850,  desc:'1 onza en Francos'},
+    {id:'XAUAUD',name:'Oro/AUD',            emoji:'🥇', price:3200,  tickVal:1,    im:2200,  desc:'1 onza en AUD'},
+    {id:'XAUCAD',name:'Oro/CAD',            emoji:'🥇', price:2800,  tickVal:1,    im:2000,  desc:'1 onza en CAD'},
+    {id:'XAUCNH',name:'Oro/CNH',            emoji:'🥇', price:14800, tickVal:1,    im:2000,  desc:'1 onza en Yuan'},
+    // ── PLATA ──
+    {id:'SI',    name:'Plata Futuro',        emoji:'🥈', price:23.5,  tickVal:25,   im:6500,  desc:'5000 onzas'},
+    {id:'SIL',   name:'Micro Plata',         emoji:'🥈', price:23.5,  tickVal:2.5,  im:650,   desc:'500 onzas'},
+    {id:'XAGUSD',name:'Spot Plata/USD',      emoji:'🥈', price:23.5,  tickVal:1,    im:800,   desc:'Spot 1 onza'},
+    {id:'XAGEUR',name:'Plata/EUR',           emoji:'🥈', price:21.7,  tickVal:1,    im:700,   desc:'1 onza EUR'},
+    {id:'XAGGBP',name:'Plata/GBP',          emoji:'🥈', price:18.8,  tickVal:1,    im:650,   desc:'1 onza GBP'},
+    // ── PLATINO ──
+    {id:'PL',    name:'Platino Futuro',      emoji:'⬜', price:950,   tickVal:5,    im:3800,  desc:'50 onzas'},
+    {id:'XPTUSD',name:'Spot Platino/USD',    emoji:'⬜', price:950,   tickVal:1,    im:1200,  desc:'Spot 1 onza'},
+    {id:'XPTEUR',name:'Platino/EUR',         emoji:'⬜', price:880,   tickVal:1,    im:1100,  desc:'1 onza EUR'},
+    // ── PALADIO ──
+    {id:'PA',    name:'Paladio Futuro',      emoji:'🔘', price:950,   tickVal:5,    im:7500,  desc:'100 onzas'},
+    {id:'XPDUSD',name:'Spot Paladio/USD',    emoji:'🔘', price:950,   tickVal:1,    im:1500,  desc:'Spot 1 onza'},
+    // ── COBRE ──
+    {id:'HG',    name:'Cobre Futuro',        emoji:'🟤', price:4.05,  tickVal:12.5, im:5800,  desc:'25k libras'},
+    {id:'XCUUSD',name:'Spot Cobre/USD',      emoji:'🟤', price:9100,  tickVal:1,    im:1500,  desc:'1 TM spot USD'},
+    {id:'XCUEUR',name:'Cobre/EUR',           emoji:'🟤', price:8400,  tickVal:1,    im:1400,  desc:'1 TM EUR'},
+    // ── OTROS METALES PRECIOSOS ──
+    {id:'XRHUSD',name:'Rodio/USD',           emoji:'⚪', price:4500,  tickVal:1,    im:5000,  desc:'Spot 1 onza Rodio'},
+    {id:'XIRIUSD',name:'Iridio/USD',         emoji:'⚪', price:4200,  tickVal:1,    im:5000,  desc:'Spot 1 onza Iridio'},
+    {id:'XOSUSD',name:'Osmio/USD',           emoji:'⚪', price:1600,  tickVal:1,    im:2000,  desc:'Spot 1 onza Osmio'},
+    {id:'XRUUSD',name:'Rutenio/USD',         emoji:'⚪', price:430,   tickVal:1,    im:800,   desc:'Spot 1 onza Rutenio'},
+    // ── METALES INDUSTRIALES ──
+    {id:'ALI',   name:'Aluminio',            emoji:'🔩', price:2400,  tickVal:11,   im:3000,  desc:'25 TM aluminio'},
+    {id:'XALUSD',name:'Spot Aluminio/USD',   emoji:'🔩', price:2400,  tickVal:1,    im:1000,  desc:'1 TM aluminio spot'},
+    {id:'XZNCUSD',name:'Zinc/USD',           emoji:'🔧', price:2500,  tickVal:1,    im:1000,  desc:'1 TM zinc spot'},
+    {id:'XNIQUSD',name:'Niquel/USD',         emoji:'🔩', price:16500, tickVal:1,    im:2000,  desc:'1 TM niquel spot'},
+    {id:'XLDUSD',name:'Plomo/USD',           emoji:'🔘', price:2050,  tickVal:1,    im:900,   desc:'1 TM plomo spot'},
+    {id:'XSNUSD',name:'Estano/USD',          emoji:'🔩', price:28000, tickVal:1,    im:3000,  desc:'1 TM estano spot'},
+    {id:'XCOUSD',name:'Cobalto/USD',         emoji:'🔷', price:26000, tickVal:1,    im:3000,  desc:'1 TM cobalto spot'},
+    {id:'XLTUSD',name:'Litio/USD',           emoji:'🔋', price:14000, tickVal:1,    im:2000,  desc:'1 TM litio spot'},
+    {id:'XMNUSD',name:'Manganeso/USD',       emoji:'🔩', price:1500,  tickVal:1,    im:800,   desc:'1 TM manganeso'},
+    {id:'XFEUSD',name:'Mineral de Hierro',   emoji:'🧱', price:120,   tickVal:1,    im:600,   desc:'1 TM hierro spot'},
+    // ── ACERO ──
+    {id:'HRC',   name:'Acero HRC USA',       emoji:'🏗️', price:800,   tickVal:1000, im:4000,  desc:'20 toneladas cortas'},
+    {id:'XCRUST',name:'Chatarra Acero',      emoji:'♻️', price:350,   tickVal:1,    im:500,   desc:'1 TM chatarra'},
+    // ── METALES RAROS ──
+    {id:'XNDUSD',name:'Neodimio/USD',        emoji:'🧲', price:65,    tickVal:1,    im:500,   desc:'1 kg Neodimio'},
+    {id:'XPRUSD',name:'Praseodimio/USD',     emoji:'🧲', price:60,    tickVal:1,    im:500,   desc:'1 kg Praseodimio'},
+    {id:'XTBUSD',name:'Terbio/USD',          emoji:'🧲', price:700,   tickVal:1,    im:800,   desc:'1 kg Terbio'},
+    {id:'XDYUSD',name:'Disprosio/USD',       emoji:'🧲', price:250,   tickVal:1,    im:600,   desc:'1 kg Disprosio'},
+    {id:'XGAUSD',name:'Galio/USD',           emoji:'🧪', price:220,   tickVal:1,    im:500,   desc:'1 kg Galio'},
+    {id:'XGEUSD',name:'Germanio/USD',        emoji:'🧪', price:1100,  tickVal:1,    im:800,   desc:'1 kg Germanio'},
+    {id:'XINUSD',name:'Indio/USD',           emoji:'🧪', price:170,   tickVal:1,    im:400,   desc:'1 kg Indio'},
+  ],
+  energy:[
+    // ── PETROLEO ──
+    {id:'CL',    name:'WTI Crudo Futuro',    emoji:'🛢️', price:78.5,  tickVal:10,   im:5500,  desc:'1000 barriles'},
+    {id:'MCL',   name:'Micro WTI Crudo',     emoji:'🛢️', price:78.5,  tickVal:1,    im:550,   desc:'100 barriles'},
+    {id:'BB',    name:'Brent Crudo Futuro',  emoji:'🛢️', price:82.0,  tickVal:10,   im:5800,  desc:'1000 barriles Brent'},
+    {id:'BZ',    name:'Brent CFD',           emoji:'🛢️', price:82.0,  tickVal:10,   im:5200,  desc:'Brent spot'},
+    {id:'XBRUSD',name:'Spot Brent/USD',      emoji:'🛢️', price:82.0,  tickVal:1,    im:1500,  desc:'Spot 1 barril'},
+    {id:'XWTUSD',name:'Spot WTI/USD',        emoji:'🛢️', price:78.5,  tickVal:1,    im:1400,  desc:'Spot 1 barril'},
+    {id:'XOILUSD',name:'Oil CFD',            emoji:'⛽', price:80.0,  tickVal:1,    im:1500,  desc:'CFD Petroleo'},
+    // ── DERIVADOS PETROLEO ──
+    {id:'RB',    name:'Gasolina RBOB',       emoji:'⛽', price:2.45,  tickVal:4.2,  im:5600,  desc:'42k galones'},
+    {id:'HO',    name:'Gasoil Calefaccion',  emoji:'🔥', price:2.55,  tickVal:4.2,  im:5900,  desc:'42k galones'},
+    {id:'XDOIL', name:'Diesel/USD',          emoji:'⛽', price:2.60,  tickVal:1,    im:1500,  desc:'1 galon diesel'},
+    {id:'XAVGAS',name:'Jet Fuel/USD',        emoji:'✈️', price:2.80,  tickVal:1,    im:1500,  desc:'Combustible aviacion'},
+    {id:'XFUELOIL',name:'Fuel Oil/USD',      emoji:'⚓', price:0.56,  tickVal:1,    im:1200,  desc:'1 galon fuel oil'},
+    // ── GAS NATURAL ──
+    {id:'NG',    name:'Gas Natural Henry Hub',emoji:'⚡', price:2.05,  tickVal:10,   im:2800,  desc:'10k MMBtu'},
+    {id:'MNG',   name:'Micro Gas Natural',   emoji:'⚡', price:2.05,  tickVal:1,    im:280,   desc:'1k MMBtu'},
+    {id:'TTF',   name:'Gas Natural TTF EU',  emoji:'🇪🇺', price:28.0,  tickVal:10,   im:5000,  desc:'1 MWh TTF Holanda'},
+    {id:'NBP',   name:'Gas Natural NBP UK',  emoji:'🇬🇧', price:65.0,  tickVal:10,   im:4500,  desc:'Therm NBP UK'},
+    {id:'JKM',   name:'LNG Asia Pacifico',   emoji:'🌏', price:9.5,   tickVal:10,   im:4000,  desc:'MMBtu LNG JKM'},
+    {id:'XNGEUR',name:'Gas Natural EUR',     emoji:'⚡', price:26.0,  tickVal:1,    im:1500,  desc:'MWh en Euros'},
+    // ── ELECTRICIDAD ──
+    {id:'PWX',   name:'Electricidad PJM',    emoji:'💡', price:35.0,  tickVal:200,  im:5000,  desc:'800 MWh PJM'},
+    {id:'CAISO', name:'Electricidad CAISO',  emoji:'💡', price:40.0,  tickVal:100,  im:4000,  desc:'MWh California'},
+    {id:'ERCOT', name:'Electricidad ERCOT',  emoji:'💡', price:38.0,  tickVal:100,  im:4000,  desc:'MWh Texas'},
+    {id:'EPEX',  name:'Electricidad EPEX EU',emoji:'💡', price:55.0,  tickVal:100,  im:5000,  desc:'MWh Europa'},
+    {id:'N2EX',  name:'Electricidad N2EX UK',emoji:'💡', price:75.0,  tickVal:100,  im:5000,  desc:'MWh UK'},
+    // ── CARBON / EMISIONES ──
+    {id:'EUA',   name:'EU Carbon EUA',       emoji:'🌿', price:65.0,  tickVal:10,   im:5000,  desc:'1000 ton CO2 EU'},
+    {id:'CCA',   name:'California Carbon',   emoji:'🌿', price:30.0,  tickVal:10,   im:3000,  desc:'1000 ton CO2 CA'},
+    {id:'RGGI',  name:'RGGI Carbon',         emoji:'🌿', price:12.5,  tickVal:10,   im:2000,  desc:'1000 ton CO2 RGGI'},
+    {id:'UKSEA', name:'UK ETS Carbon',       emoji:'🌿', price:40.0,  tickVal:10,   im:4000,  desc:'1000 ton CO2 UK'},
+    {id:'CER',   name:'Carbon CER',          emoji:'🌿', price:1.5,   tickVal:10,   im:1000,  desc:'1000 ton CO2 CER'},
+    // ── ENERGIA RENOVABLE ──
+    {id:'RECP',  name:'Certificados REC USA',emoji:'☀️', price:8.5,   tickVal:10,   im:1000,  desc:'1 MWh renovable'},
+    {id:'GOEU',  name:'Garantias Origen EU', emoji:'☀️', price:1.2,   tickVal:10,   im:500,   desc:'1 MWh renovable EU'},
+    // ── ETANOL / BIODIESEL ──
+    {id:'EH',    name:'Etanol CBT',          emoji:'🌽', price:1.55,  tickVal:12,   im:3000,  desc:'29k galones maiz'},
+    {id:'XETHAN',name:'Etanol Spot USD',     emoji:'🌽', price:1.55,  tickVal:1,    im:600,   desc:'1 galon etanol'},
+    {id:'XBIOD', name:'Biodiesel RME EU',    emoji:'🌿', price:1100,  tickVal:1,    im:1000,  desc:'1 TM biodiesel'},
+    // ── GAS LICUADO ──
+    {id:'PB',    name:'Propano',             emoji:'🔵', price:0.65,  tickVal:4.2,  im:3000,  desc:'42k galones'},
+    {id:'MB',    name:'Butano',              emoji:'🔵', price:0.70,  tickVal:4.2,  im:3000,  desc:'42k galones'},
+    {id:'XLPGUSD',name:'LPG/USD',            emoji:'🔵', price:550,   tickVal:1,    im:800,   desc:'1 TM LPG spot'},
+    // ── URANIUM ──
+    {id:'UX',    name:'Uranio Spot',         emoji:'☢️', price:90.0,  tickVal:500,  im:8000,  desc:'250 libras U3O8'},
+    {id:'XUUSD', name:'Uranio CFD',          emoji:'☢️', price:90.0,  tickVal:1,    im:2000,  desc:'1 libra U3O8'},
+    // ── CARBON MINERAL ──
+    {id:'MTF',   name:'Carbon API2 Europa',  emoji:'⚫', price:110,   tickVal:10,   im:5000,  desc:'1000 TM carbon'},
+    {id:'API4',  name:'Carbon API4 Sudafrica',emoji:'⚫',price:100,   tickVal:10,   im:4500,  desc:'1000 TM carbon'},
+    {id:'XCOAL', name:'Carbon Termica CFD',  emoji:'⚫', price:105,   tickVal:1,    im:1000,  desc:'1 TM carbon termica'},
+    {id:'XHCC',  name:'Carbon Coque',        emoji:'⚫', price:210,   tickVal:1,    im:1500,  desc:'1 TM coque metalurgico'},
+    // ── AGUA ──
+    {id:'MWB',   name:'Agua California',     emoji:'💧', price:500,   tickVal:10,   im:3000,  desc:'Indice agua California'},
+    {id:'XWTR',  name:'Agua CFD Global',     emoji:'💧', price:50,    tickVal:1,    im:500,   desc:'1 m3 agua'},
+    // ── HIDROGENO ──
+    {id:'XH2USD',name:'Hidrogeno/USD',       emoji:'🔬', price:5.5,   tickVal:1,    im:500,   desc:'1 kg hidrogeno verde'},
+    {id:'XH2EUR',name:'Hidrogeno/EUR',       emoji:'🔬', price:5.1,   tickVal:1,    im:500,   desc:'1 kg hidrogeno EUR'},
+  ],
+};
+
+let selAsset = ASSETS.crypto[0];
+let curCat   = 'crypto';
+
+// ══════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════════════════════
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['tab-calc','tab-sim','tab-charts'].indexOf(id);
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if(id==='tab-charts') drawAllCharts();
+}
+
+// ══════════════════════════════════════════════════════════
+// ASSET RENDERING
+// ══════════════════════════════════════════════════════════
+function renderAssets(cat){
+  const grid = document.getElementById('assetGrid');
+  const assets = cat==='all' ? Object.values(ASSETS).flat() : (ASSETS[cat]||[]);
+  if(assets.length===0){ grid.innerHTML='<div style="color:var(--muted);padding:20px;grid-column:1/-1;text-align:center">Sin activos en esta categoria</div>'; return; }
+  grid.innerHTML = assets.map(a=>{
+    const p        = (typeof PRICE_ENGINE !== 'undefined') ? PRICE_ENGINE.prices[a.id] : null;
+    const chg      = p?.change || a.change || 0;
+    const sign     = chg>=0?'+':'';
+    const chgCls   = chg>=0?'up':'dn';
+    const cardCls  = chg>=0?'up-card':'dn-card';
+    const isClosed = p?.open === false;
+    const isSelected = a.id===selAsset.id;
+    const price    = p?.price || a.price;
+
+    // Format price
+    const pStr = price>999999?'$'+( price/1000000).toFixed(2)+'M'
+               : price>9999 ?'$'+price.toLocaleString('en',{maximumFractionDigits:0})
+               : price>99   ?'$'+price.toFixed(2)
+               : price>1    ?'$'+price.toFixed(4)
+               : price>0.001?'$'+price.toFixed(6)
+               :              '$'+price.toFixed(8);
+
+    // Sparkline from price history
+    const hist   = PRICE_HISTORY[a.id] || [];
+    const sparkId= 'sp_'+a.id;
+
+    // Change badge
+    const chgBadge = isClosed
+      ? '<span class="ab-chg cl">CERRADO</span>'
+      : `<span class="ab-chg ${chgCls}">${sign}${Math.abs(chg).toFixed(2)}%</span>`;
+
+    return `<button class="asset-btn ${isSelected?'selected':''} ${isClosed?'closed':''} ${cardCls}"
+      onclick="pickAssetDirect('${a.id}')">
+      <div class="ab-top">
+        <div class="ab-left">
+          <span class="ab-em">${a.emoji}</span>
+          <div>
+            <div class="ab-name">${a.name.length>10?a.id:a.name}</div>
+            <div class="ab-id">${a.id}</div>
+          </div>
+        </div>
+        ${chgBadge}
+      </div>
+      <div class="ab-spark"><canvas id="${sparkId}" height="36"></canvas></div>
+      <div class="ab-bottom">
+        <div>
+          <div class="ab-price">${pStr}</div>
+          <div class="ab-vol">${isClosed?'Mercado cerrado':chg!==0?'Cambio 24h: '+sign+Math.abs(chg).toFixed(2)+'%':'Sin datos'}</div>
+        </div>
+      </div>
+    </button>`;
+  }).join('');
+
+  // Draw sparklines after render
+  requestAnimationFrame(()=> drawSparklines(assets));
+  // show note for crypto
+  const note = document.getElementById('assetNote');
+  if(note) note.style.display = (cat==='crypto'||cat==='all') ? 'block' : 'none';
+}
+
+function switchCat(btn, cat){
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  curCat = cat;
+  // clear search
+  const s = document.getElementById('assetSearch');
+  if(s){ s.value=''; }
+  const sc = document.getElementById('searchCount');
+  if(sc) sc.textContent='';
+  renderAssets(cat);
+}
+function filterAssets(query){
+  const q = query.toLowerCase().trim();
+  const sc = document.getElementById('searchCount');
+  if(!q){
+    if(sc) sc.textContent='';
+    renderAssets(curCat);
+    return;
+  }
+  const all = Object.values(ASSETS).flat();
+  const results = all.filter(a =>
+    a.name.toLowerCase().includes(q) ||
+    a.id.toLowerCase().includes(q) ||
+    (a.desc && a.desc.toLowerCase().includes(q))
+  );
+  if(sc) sc.textContent = results.length + ' encontrados';
+  const grid = document.getElementById('assetGrid');
+  if(results.length === 0){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px 20px">
+      <div style="font-size:32px;margin-bottom:10px">🔍</div>
+      <div style="color:var(--muted);font-size:13px">No se encontraron activos para "<strong style="color:var(--white)">${query}</strong>"</div>
+      <div style="color:var(--muted);font-size:11px;margin-top:6px">Intenta: BTC, EUR/USD, Oro, Petroleo, S&P, Nasdaq...</div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = results.map(a=>`
+    <button class="asset-btn ${a.id===selAsset.id?'selected':''}" onclick="pickAssetDirect('${a.id}')">
+      <span class="em">${a.emoji}</span>
+      <div class="nm">${a.name}</div>
+      <div class="pr">$${fmtP(a.price)}</div>
+      <div class="tv" style="color:var(--cyan)">${a.id}</div>
+    </button>`).join('');
+}
+
+function pickAssetDirect(id){
+  const all = Object.values(ASSETS).flat();
+  const asset = all.find(a => a.id === id);
+  if(asset){ selAsset = asset; document.getElementById('entry').value = asset.price;
+    document.getElementById('sl').value=''; document.getElementById('tp').value='';
+    const defaultLot = asset.lotSize !== undefined ? asset.lotSize : 1;
+    document.getElementById('contracts').value = defaultLot;
+    document.getElementById('contractsHint').textContent = asset.lotSize !== undefined
+      ? 'Cantidad de ' + asset.name + ' (ej: ' + defaultLot + ')'
+      : 'Numero de contratos';
+    calcCalc(); }
+}
+
+function pickAsset(cat,id){
+  selAsset = ASSETS[cat].find(x=>x.id===id);
+  document.getElementById('entry').value = selAsset.price;
+  document.getElementById('sl').value='';
+  document.getElementById('tp').value='';
+  // Set default lot/contract size per asset type
+  const defaultLot = selAsset.lotSize !== undefined ? selAsset.lotSize : 1;
+  document.getElementById('contracts').value = defaultLot;
+  // Update contracts label hint
+  const hint = selAsset.lotSize !== undefined
+    ? 'Cantidad de ' + selAsset.name + ' (ej: ' + defaultLot + ')'
+    : 'Numero de contratos';
+  document.getElementById('contractsHint').textContent = hint;
+  renderAssets(cat);
+  calcCalc();
+}
+
+// ══════════════════════════════════════════════════════════
+// CALC TAB
+// ══════════════════════════════════════════════════════════
+function calcCalc(){
+  const account  = parseFloat(document.getElementById('account').value)||0;
+  const riskPct  = parseFloat(document.getElementById('riskSlider').value)/100;
+  const contracts= parseFloat(document.getElementById('contracts').value)||1;
+  const entry    = parseFloat(document.getElementById('entry').value)||0;
+  const sl       = parseFloat(document.getElementById('sl').value)||0;
+  const tp       = parseFloat(document.getElementById('tp').value)||0;
+  const a        = selAsset;
+
+  const riskAmt  = account*riskPct;
+  const slDist   = (entry&&sl)?Math.abs(entry-sl):0;
+  const tpDist   = (entry&&tp)?Math.abs(tp-entry):0;
+  const slUSD    = slDist*a.tickVal*contracts;
+  const tpUSD    = tpDist*a.tickVal*contracts;
+  const rr       = slUSD>0?tpUSD/slUSD:0;
+  const sugC     = slDist>0?Math.max(1,Math.floor(riskAmt/(slDist*a.tickVal))):1;
+  const margin   = a.im*contracts;
+  const ev       = 0.55*tpUSD-0.45*slUSD;
+
+  // hint
+  document.getElementById('riskHint').textContent='$'+fmtM(riskAmt);
+  document.getElementById('riskPct').textContent=(riskPct*100).toFixed(1)+'%';
+  document.getElementById('riskSlider').style.setProperty('--val',(riskPct/0.05*100)+'%');
+
+  // result cards
+  anim('resRisk','$'+fmtM(slUSD));
+  anim('resProfit','$'+fmtM(tpUSD));
+  anim('resRR',rr.toFixed(2)+'x');
+  anim('resCont',sugC.toString());
+  anim('resMargin','$'+fmtM(margin));
+  anim('resEV',(ev>=0?'+':'')+fmtM(ev));
+  document.getElementById('resRiskPct').textContent=fmtPc(slUSD/account*100)+'% de tu cuenta';
+  document.getElementById('resProfPct').textContent='+'+fmtPc(tpUSD/account*100)+'% de tu cuenta';
+  document.getElementById('resRRdesc').textContent=rr>0?'Ganas $'+rr.toFixed(2)+' por $1':'Pon SL y TP';
+  document.getElementById('resMarginPct').textContent=fmtPc(margin/account*100)+'% de cuenta';
+  document.getElementById('resEVdesc').textContent=ev>0?'Positivo — trade bueno':ev<0?'Negativo — cuidado':'—';
+
+  // RR bar
+  const tot=slUSD+tpUSD;
+  const lw=tot>0?slUSD/tot*100:50, gw=tot>0?tpUSD/tot*100:50;
+  document.getElementById('rrLoss').style.width=lw+'%';
+  document.getElementById('rrProfit').style.width=gw+'%';
+  document.getElementById('rrLossLbl').textContent=slUSD>0?'-$'+fmtM(slUSD):'-$0';
+  document.getElementById('rrProfLbl').textContent=tpUSD>0?'+$'+fmtM(tpUSD):'+$0';
+  document.getElementById('rrRatio').textContent='R:R = '+rr.toFixed(2)+'x';
+
+  // Semaforo
+  const sc=document.getElementById('semaCalc');
+  sc.className='sema';
+  if(rr===0){
+    document.getElementById('semaCalcIco').textContent='⬜';
+    document.getElementById('semaCalcTtl').textContent='Escribe tu Stop Loss y Take Profit';
+    document.getElementById('semaCalcSub').textContent='El semaforo aparecera aqui';
+  }else if(rr>=2&&riskPct<=0.02){
+    sc.classList.add('good');
+    document.getElementById('semaCalcIco').textContent='🟢';
+    document.getElementById('semaCalcTtl').textContent='VERDE — Trade EXCELENTE';
+    document.getElementById('semaCalcSub').textContent='R:R '+rr.toFixed(2)+'x — Ganas $'+fmtM(tpUSD)+' arriesgando $'+fmtM(slUSD)+'. Perfecto.';
+  }else if(rr>=1.5){
+    sc.classList.add('ok');
+    document.getElementById('semaCalcIco').textContent='🟡';
+    document.getElementById('semaCalcTtl').textContent='AMARILLO — Trade aceptable';
+    document.getElementById('semaCalcSub').textContent='R:R '+rr.toFixed(2)+'x — Funciona. Intenta subir el TP para llegar a 2x.';
+  }else if(rr>=1){
+    sc.classList.add('ok');
+    document.getElementById('semaCalcIco').textContent='🟠';
+    document.getElementById('semaCalcTtl').textContent='NARANJA — Riesgo medio';
+    document.getElementById('semaCalcSub').textContent='R:R '+rr.toFixed(2)+'x — Ganas casi lo mismo que arriesgas. Busca mejor entrada.';
+  }else{
+    sc.classList.add('bad');
+    document.getElementById('semaCalcIco').textContent='🔴';
+    document.getElementById('semaCalcTtl').textContent='ROJO — NO ENTRES';
+    document.getElementById('semaCalcSub').textContent='R:R '+rr.toFixed(2)+'x — Arriesgas mas de lo que puedes ganar. Mueve el SL o el TP.';
+  }
+
+  // Stats
+  document.getElementById('stAsset').textContent=a.name+' ('+a.id+')';
+  document.getElementById('stPrice').textContent='$'+fmtP(a.price)+' — '+a.desc;
+  document.getElementById('stSL').textContent=slDist>0?fmtP(slDist)+' puntos':'—';
+  document.getElementById('stTP').textContent=tpDist>0?fmtP(tpDist)+' puntos':'—';
+  const tickDesc = a.lotSize !== undefined
+    ? '$'+a.tickVal+' por $1 de movimiento por unidad de ' + a.name
+    : '$'+a.tickVal+' por punto';
+  document.getElementById('stTick').textContent = tickDesc;
+  document.getElementById('stIM').textContent='$'+a.im.toLocaleString()+' por contrato';
+  document.getElementById('stRPct').textContent=slUSD>0?fmtPc(slUSD/account*100)+'%':'—';
+  const ratings=[
+    [3,0.01,'A+ EXCELENTE',`background:rgba(0,230,118,.15);color:var(--green)`],
+    [2,0.02,'A MUY BUENO',`background:rgba(0,230,118,.12);color:var(--green)`],
+    [1.5,99,'B ACEPTABLE',`background:rgba(255,184,0,.12);color:var(--gold)`],
+    [1,99,'C RIESGOSO',`background:rgba(255,107,53,.12);color:var(--orange)`],
+    [0,99,'F NO ENTRAR',`background:rgba(255,71,87,.15);color:var(--red)`],
+  ];
+  let rating='<span style="color:var(--muted)">—</span>';
+  for(const[rMin,rpMax,lbl,style] of ratings){
+    if(rr>=rMin&&riskPct<=rpMax){
+      rating=`<span style="${style};padding:3px 12px;border-radius:8px;font-weight:700">${lbl}</span>`;break;
+    }
+  }
+  document.getElementById('stRating').innerHTML=rating;
+
+  // Currencies
+  const currencies=[
+    {name:'Dolares USD',symbol:'$',rate:1,flag:'🇺🇸'},
+    {name:'Euros EUR',symbol:'€',rate:0.92,flag:'🇪🇺'},
+    {name:'Libras GBP',symbol:'£',rate:0.79,flag:'🇬🇧'},
+    {name:'Pesos COP',symbol:'$',rate:4100,flag:'🇨🇴'},
+  ];
+  document.getElementById('currRow').innerHTML=currencies.map(c=>`
+    <div class="curr-chip">
+      <div class="c-name">${c.flag} ${c.name} — Arriesgo</div>
+      <div class="c-val">${c.symbol}${fmtM(riskAmt*c.rate)}</div>
+    </div>`).join('');
+
+  // Sim table 10-100%
+  buildSimTable('simBodyCalc',tpUSD,slUSD);
+}
+
+// ══════════════════════════════════════════════════════════
+// SIMULATOR TAB
+// ══════════════════════════════════════════════════════════
+function calcSim(){
+  const cap = parseFloat(document.getElementById('sCapital').value)||0;
+  const wr  = parseFloat(document.getElementById('sWinrate').value)/100||0;
+  const rr  = parseFloat(document.getElementById('sRR').value)||0;
+
+  const risk   = cap*0.01;
+  const winAmt = risk*rr;
+  const loseAmt= risk;
+  const w100   = Math.round(wr*100);
+  const l100   = 100-w100;
+  const gW     = w100*winAmt;
+  const gL     = l100*loseAmt;
+  const net    = gW-gL;
+  const roi    = cap>0?(net/cap)*100:0;
+  const ev     = wr*winAmt-(1-wr)*loseAmt;
+
+  document.getElementById('wrHint').textContent=`De 100 trades, ganas ${w100}`;
+  document.getElementById('rrHint').textContent=rr>0?`Ganas $${rr.toFixed(1)} por cada $1`:' ';
+
+  // KPIs
+  setKPI('kRisk','$'+fmtM(risk));
+  setKPI('kWin','$'+fmtM(winAmt));
+  setKPI('kLoss','$'+fmtM(loseAmt));
+  setKPI('kNet',(net>=0?'+':'')+fmtM(net));
+  setKPI('kROI',(roi>=0?'+':'')+fmtPc(roi)+'%');
+  setKPI('kEV',(ev>=0?'+':'')+fmtM(ev));
+  document.getElementById('kWinS').textContent='Con R:R '+rr.toFixed(1)+'x';
+  document.getElementById('kNetS').textContent=net>=0?'Estrategia rentable':'Estrategia pierde';
+  document.getElementById('kEVS').textContent=ev>=0?'EV positivo — ganas':'EV negativo — pierdes';
+
+  // EV bar
+  const tot=gW+gL;
+  const lw=tot>0?gL/tot*100:50, gw=tot>0?gW/tot*100:50;
+  document.getElementById('evLoss').style.width=lw+'%';
+  document.getElementById('evGain').style.width=gw+'%';
+  document.getElementById('evLossLbl').textContent='-$'+fmtM(gL);
+  document.getElementById('evGainLbl').textContent='+$'+fmtM(gW);
+  document.getElementById('evRR').textContent='R:R '+rr.toFixed(1)+'x';
+
+  // Semaforo sim
+  const ss=document.getElementById('semaSim');
+  ss.className='sema';
+  if(ev<=0){
+    ss.classList.add('bad');
+    document.getElementById('semaSimIco').textContent='🔴';
+    document.getElementById('semaSimTtl').textContent='ROJO — Esta estrategia PIERDE dinero';
+    document.getElementById('semaSimSub').textContent=`Con ${w100}% de acierto y R:R ${rr}x pierdes $${fmtM(Math.abs(ev))} por trade. Sube el R:R o el winrate.`;
+  }else if(wr>=0.55&&rr>=2){
+    ss.classList.add('good');
+    document.getElementById('semaSimIco').textContent='🟢';
+    document.getElementById('semaSimTtl').textContent='VERDE — Estrategia EXCELENTE';
+    document.getElementById('semaSimSub').textContent=`Ganas $${fmtM(ev)} por trade. En 100 trades: $${fmtM(net)} de ganancia neta. Esta estrategia funciona.`;
+  }else{
+    ss.classList.add('ok');
+    document.getElementById('semaSimIco').textContent='🟡';
+    document.getElementById('semaSimTtl').textContent='AMARILLO — Estrategia viable pero mejorable';
+    document.getElementById('semaSimSub').textContent=`Ganas $${fmtM(ev)} por trade. Funciona, pero sube el R:R a 2x o mas para hacerla mas solida.`;
+  }
+
+  // Sim table
+  buildSimTable('simBodySim',winAmt,loseAmt);
+
+  // Magic rule
+  document.getElementById('magicTxt').textContent=
+    `Con ${w100}% de acierto y R:R ${rr}x — en 100 trades ganas $${fmtM(gW)} y pierdes $${fmtM(gL)}. Neto: ${net>=0?'+':''} $${fmtM(net)}.`;
+
+  // Sync charts inputs
+  document.getElementById('cCapital').value=cap;
+  document.getElementById('cWinrate').value=Math.round(wr*100);
+  document.getElementById('cRR').value=rr;
+}
+
+// ══════════════════════════════════════════════════════════
+// SHARED SIM TABLE (10-100%)
+// ══════════════════════════════════════════════════════════
+function buildSimTable(bodyId, winAmt, loseAmt){
+  const body=document.getElementById(bodyId);
+  const rates=[];
+  for(let i=10;i<=100;i+=5)rates.push(i);
+  body.innerHTML=rates.map(pct=>{
+    const wr2=pct/100;
+    const w=Math.round(wr2*100),l=100-w;
+    const gW=w*winAmt,gL=l*loseAmt,net=gW-gL;
+    const isW=net>=0;
+    const pill=isW
+      ?`<span class="pill pill-g">GANAS $${fmtM(net)}</span>`
+      :`<span class="pill pill-r">PIERDES $${fmtM(Math.abs(net))}</span>`;
+    return`<tr>
+      <td style="font-weight:700;color:${pct>=50?'var(--green)':pct>=45?'var(--gold)':'var(--red)'}">${pct}%</td>
+      <td style="color:var(--green)">$${fmtM(winAmt)}</td>
+      <td style="color:var(--red)">$${fmtM(loseAmt)}</td>
+      <td style="color:var(--green)">$${fmtM(gW)}</td>
+      <td style="color:var(--red)">$${fmtM(gL)}</td>
+      <td style="color:${isW?'var(--green)':'var(--red)'};font-weight:700">${isW?'+':''}$${fmtM(net)}</td>
+      <td>${pill}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// PIE CHARTS (pure canvas — no libraries needed)
+// ══════════════════════════════════════════════════════════
+function drawPie(canvasId, segments, total){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const cx=W/2,cy=H/2,r=58,ri=34;
+  ctx.clearRect(0,0,W,H);
+
+  let start=-Math.PI/2;
+  segments.forEach(seg=>{
+    const sweep=(seg.value/total)*(2*Math.PI);
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,start+sweep);
+    ctx.closePath();
+    ctx.fillStyle=seg.color;
+    ctx.fill();
+    start+=sweep;
+  });
+
+  // inner circle (donut hole)
+  ctx.beginPath();
+  ctx.arc(cx,cy,ri,0,2*Math.PI);
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--card').trim()||'#0F1116';
+  ctx.fill();
+}
+
+function makeLegend(containerId, items){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  el.innerHTML=items.map(it=>`
+    <div class="leg-item">
+      <div class="leg-dot" style="background:${it.color}"></div>
+      <span class="leg-lbl">${it.label}</span>
+      <span class="leg-val" style="color:${it.color}">${it.val}</span>
+    </div>`).join('');
+}
+
+function drawBarChart(containerId, items){
+  const wrap=document.getElementById(containerId);
+  if(!wrap)return;
+  const max=Math.max(...items.map(i=>Math.abs(i.net)),1);
+  wrap.innerHTML=items.map(item=>{
+    const pct=Math.abs(item.net)/max*100;
+    const isPos=item.net>=0;
+    const bar=`<div style="height:14px;border-radius:7px;width:${pct}%;
+      background:${isPos?'linear-gradient(90deg,#00c853,var(--green))':'linear-gradient(90deg,var(--red),#ff6b7a)'};
+      min-width:4px;transition:width .5s ease;display:inline-block"></div>`;
+    return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+      <span style="width:32px;font-size:11px;font-weight:700;color:${isPos?'var(--green)':item.wr>=45?'var(--gold)':'var(--red)'};text-align:right;flex-shrink:0">${item.wr}%</span>
+      <div style="flex:1;background:var(--panel);border-radius:7px;height:14px;overflow:hidden">${bar}</div>
+      <span style="width:80px;font-size:11px;font-weight:700;color:${isPos?'var(--green)':'var(--red)'};text-align:right;flex-shrink:0">${isPos?'+':''} $${fmtM(item.net)}</span>
+    </div>`;
+  }).join('');
+}
+
+function drawAllCharts(){
+  const cap=parseFloat(document.getElementById('cCapital').value)||10000;
+  const wr =parseFloat(document.getElementById('cWinrate').value)/100||0.55;
+  const rr =parseFloat(document.getElementById('cRR').value)||2;
+  const risk=cap*0.01;
+  const winAmt=risk*rr, loseAmt=risk;
+  const w100=Math.round(wr*100), l100=100-w100;
+  const gW=w100*winAmt, gL=l100*loseAmt, net=gW-gL;
+
+  // PIE 1: Wins vs Losses
+  drawPie('pie1',[
+    {value:w100,color:'#00E676'},
+    {value:l100,color:'#FF4757'},
+  ],100);
+  document.getElementById('pie1-val').textContent=w100;
+  document.getElementById('pie1-val').style.color=w100>=50?'var(--green)':'var(--red)';
+  makeLegend('leg1',[
+    {color:'#00E676',label:'Ganados',val:w100+' trades'},
+    {color:'#FF4757',label:'Perdidos',val:l100+' trades'},
+  ]);
+
+  // PIE 2: Money won vs lost
+  const totalMoney=gW+gL;
+  drawPie('pie2',[
+    {value:gW,color:'#00E676'},
+    {value:gL,color:'#FF4757'},
+  ],totalMoney||1);
+  document.getElementById('pie2-val').textContent=(net>=0?'+':'')+fmtM2(net);
+  document.getElementById('pie2-val').style.color=net>=0?'var(--green)':'var(--red)';
+  makeLegend('leg2',[
+    {color:'#00E676',label:'Ganancia bruta',val:'$'+fmtM(gW)},
+    {color:'#FF4757',label:'Perdida bruta',val:'$'+fmtM(gL)},
+    {color:'#FFB800',label:'Neto',val:(net>=0?'+':'')+fmtM2(net)},
+  ]);
+
+  // PIE 3: Account allocation
+  const riskPct=1, safePct=99;
+  drawPie('pie3',[
+    {value:riskPct,color:'#FF4757'},
+    {value:riskPct*rr,color:'#00E676'},
+    {value:Math.max(0,100-riskPct-riskPct*rr),color:'#222730'},
+  ],100);
+  document.getElementById('pie3-val').textContent='1%';
+  makeLegend('leg3',[
+    {color:'#FF4757',label:'En riesgo (SL)',val:'$'+fmtM(risk)},
+    {color:'#00E676',label:'Potencial (TP)',val:'$'+fmtM(winAmt)},
+    {color:'#222730',label:'En seguridad',val:'$'+fmtM(cap-risk)},
+  ]);
+
+  // BAR CHART: winrates 10-100%
+  const barItems=[];
+  for(let p=10;p<=100;p+=5){
+    const w=p/100,ww=Math.round(w*100),ll=100-ww;
+    barItems.push({wr:p,net:ww*winAmt-ll*loseAmt});
+  }
+  drawBarChart('barChartWrap',barItems);
+
+  // SUMMARY CARDS
+  const summaryData=[
+    {label:'Dinero total',val:'$'+fmtM(cap),color:'var(--cyan)'},
+    {label:'Ganancia por trade ganado',val:'$'+fmtM(winAmt),color:'var(--green)'},
+    {label:'Perdida por trade perdido',val:'$'+fmtM(loseAmt),color:'var(--red)'},
+    {label:'Neto en 100 trades',val:(net>=0?'+':'')+fmtM2(net),color:net>=0?'var(--green)':'var(--red)'},
+    {label:'ROI en 100 trades',val:(net>=0?'+':'')+fmtPc(net/cap*100)+'%',color:'var(--gold)'},
+    {label:'EV por trade',val:(wr*winAmt-(1-wr)*loseAmt>=0?'+':'')+fmtM2(wr*winAmt-(1-wr)*loseAmt),color:'var(--purple)'},
+    {label:'Winrate minimo BEP',val:fmtPc(1/(1+rr)*100)+'%',color:'var(--orange)'},
+    {label:'Trades ganados de 100',val:w100+'',color:'var(--green)'},
+  ];
+  document.getElementById('summaryCards').innerHTML=summaryData.map(s=>`
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px">${s.label}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:${s.color}">${s.val}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════
+function fmtM(n){
+  if(!n||isNaN(n))return'0.00';
+  if(n>=1000000)return(n/1000000).toFixed(2)+'M';
+  if(n>=1000)return n.toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return Math.abs(n).toFixed(2);
+}
+function fmtM2(n){
+  if(!n||isNaN(n))return'$0.00';
+  return(n<0?'-':'')+'$'+fmtM(Math.abs(n));
+}
+function fmtP(n){
+  if(!n||isNaN(n))return'0';
+  if(n<1)return n.toFixed(5);
+  if(n<10)return n.toFixed(4);
+  if(n<100)return n.toFixed(2);
+  return n.toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtPc(n){return(isNaN(n)||!isFinite(n)?'0.00':Math.abs(n).toFixed(2));}
+function anim(id,val){
+  const el=document.getElementById(id);
+  if(!el)return;
+  if(el.textContent!==val){el.textContent=val;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+}
+function setKPI(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
+
+// ══════════════════════════════════════════════════════════
+// INIT & EVENTS
+// ══════════════════════════════════════════════════════════
+function init(){
+  // cat tabs
+  // cat tabs now handled by switchCat() inline onclick
+
+  // calc inputs
+  document.getElementById('riskSlider').addEventListener('input',()=>{
+    const v=parseFloat(document.getElementById('riskSlider').value);
+    document.getElementById('riskPct').textContent=v.toFixed(1)+'%';
+    document.getElementById('riskSlider').style.setProperty('--val',(v/5*100)+'%');
+    calcCalc();
+  });
+  ['account','contracts','entry','sl','tp'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',calcCalc);
+  });
+
+  // sim inputs
+  ['sCapital','sWinrate','sRR'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',calcSim);
+  });
+
+  // chart inputs (sync back)
+  ['cCapital','cWinrate','cRR'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',drawAllCharts);
+  });
+
+  renderAssets('crypto');
+  pickAssetDirect('BTC');
+  calcSim();
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+// MOTOR DE PRECIOS EN TIEMPO REAL — v3 CORREGIDO
+// APIs que realmente funcionan en navegador sin CORS errors:
+//   Crypto  → CoinGecko public API (funciona sin key)
+//   Forex   → exchangerate-api.com v4 (gratis, sin key, sin CORS)
+//   Metales → metals-api via corsproxy.io
+//   Indices → Yahoo Finance via allorigins + corsproxy fallback
+//   Mercados cerrados → no actualiza hasta reapertura
+// ══════════════════════════════════════════════════════════════════
+// ── PRICE HISTORY for sparklines (last 20 data points per asset) ──
+// Stores prices as they come in from WebSocket and 60s ticks
+const SPARK_COLORS = { up:'#00E676', dn:'#FF4757', flat:'#5A6070' };
+
+// Standalone history object — defined BEFORE PRICE_ENGINE to avoid ReferenceError
+const PRICE_HISTORY = {};
+
+function storeHistory(id, price){
+  if(!PRICE_HISTORY[id]) PRICE_HISTORY[id] = [];
+  PRICE_HISTORY[id].push(price);
+  if(PRICE_HISTORY[id].length > 30) PRICE_HISTORY[id].shift();
+}
+
+function drawSparklines(assets){
+  assets.forEach(a=>{
+    const cvs = document.getElementById('sp_'+a.id);
+    if(!cvs) return;
+    const hist = PRICE_HISTORY[a.id] || [];
+    if(hist.length < 2){ drawFlatLine(cvs, a.id); return; }
+    drawSparkline(cvs, hist, a.id);
+  });
+}
+
+function drawFlatLine(cvs, id){
+  const ctx = cvs.getContext('2d');
+  const W = cvs.offsetWidth || 120, H = 36;
+  cvs.width = W; cvs.height = H;
+  ctx.clearRect(0,0,W,H);
+  // Use PRICE_ENGINE if available, fallback to neutral
+  const p = (typeof PRICE_ENGINE !== 'undefined') ? PRICE_ENGINE.prices[id] : null;
+  const chg = p?.change || 0;
+  const color = chg > 0 ? SPARK_COLORS.up : chg < 0 ? SPARK_COLORS.dn : SPARK_COLORS.flat;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 0.4;
+  ctx.beginPath();
+  ctx.moveTo(0, H/2);
+  ctx.lineTo(W, H/2);
+  ctx.stroke();
+}
+
+function drawSparkline(cvs, data, id){
+  const ctx = cvs.getContext('2d');
+  const W = cvs.offsetWidth || 120, H = 36;
+  cvs.width = W; cvs.height = H;
+  ctx.clearRect(0,0,W,H);
+
+  const mn = Math.min(...data), mx = Math.max(...data);
+  const range = mx - mn || mn * 0.001 || 0.001;
+  const pad = 4;
+
+  // Determine color from first vs last
+  const isUp = data[data.length-1] >= data[0];
+  const color = isUp ? SPARK_COLORS.up : SPARK_COLORS.dn;
+
+  // Build points
+  const pts = data.map((v,i)=>({
+    x: pad + (i/(data.length-1)) * (W-pad*2),
+    y: pad + (1 - (v-mn)/range) * (H-pad*2)
+  }));
+
+  // Gradient fill under line
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0, isUp?'rgba(0,230,118,.25)':'rgba(255,71,87,.25)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, H);
+  pts.forEach(p=> ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, H);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  pts.forEach(p=> ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Last price dot
+  const last = pts[pts.length-1];
+  ctx.beginPath();
+  ctx.arc(last.x, last.y, 2.5, 0, Math.PI*2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// SISTEMA DE RED — Compatible con content://, file://, TODOS los navegadores
+// Usa 3 metodos en cascada:
+// 1. Script tag JSONP (funciona desde content:// sin restricciones)
+// 2. XMLHttpRequest con CORS headers
+// 3. fetch() como ultimo recurso
+// ═══════════════════════════════════════════════════════════════
+var _cbCounter = 0;
+
+// Metodo 1: Script tag injection (sin restricciones de origen)
+function scriptGet(url, callbackParam, timeoutMs){
+  return new Promise(function(resolve, reject){
+    var cbName = '_gcb' + (++_cbCounter);
+    var script = document.createElement('script');
+    var timer = setTimeout(function(){
+      cleanup(); reject(new Error('Script timeout'));
+    }, timeoutMs || 12000);
+    function cleanup(){
+      clearTimeout(timer);
+      delete window[cbName];
+      if(script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cbName] = function(data){
+      cleanup(); resolve(data);
+    };
+    script.onerror = function(){ cleanup(); reject(new Error('Script error')); };
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    script.src = url + sep + (callbackParam||'callback') + '=' + cbName;
+    document.head.appendChild(script);
+  });
+}
+
+// Metodo 2: XMLHttpRequest
+function xhrGet(url, timeoutMs){
+  return new Promise(function(resolve, reject){
+    try{
+      var xhr = new XMLHttpRequest();
+      var done = false;
+      var timer = setTimeout(function(){
+        if(!done){ done=true; try{xhr.abort();}catch(e){} reject(new Error('XHR timeout')); }
+      }, timeoutMs || 12000);
+      xhr.onreadystatechange = function(){
+        if(xhr.readyState === 4){
+          clearTimeout(timer);
+          if(done) return; done = true;
+          if(xhr.status >= 200 && xhr.status < 300){
+            try{ resolve(JSON.parse(xhr.responseText)); }
+            catch(e){ reject(new Error('JSON parse')); }
+          } else {
+            reject(new Error('HTTP ' + xhr.status));
+          }
+        }
+      };
+      xhr.onerror = function(){ clearTimeout(timer); if(!done){done=true;reject(new Error('XHR error'));} };
+      xhr.open('GET', url, true);
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.timeout = timeoutMs || 12000;
+      xhr.send();
+    }catch(e){ reject(e); }
+  });
+}
+
+// Metodo 3: fetch (navegadores modernos)
+function fetchGet(url, timeoutMs){
+  if(typeof fetch === 'undefined') return Promise.reject(new Error('No fetch'));
+  var timeout = new Promise(function(_,r){ setTimeout(function(){r(new Error('fetch timeout'));}, timeoutMs||12000); });
+  return Promise.race([
+    fetch(url).then(function(r){ return r.json(); }),
+    timeout
+  ]);
+}
+
+// httpGet: intenta los 3 metodos, devuelve el primero que funcione
+function httpGet(url, timeoutMs){
+  return xhrGet(url, timeoutMs).catch(function(e1){
+    return fetchGet(url, timeoutMs).catch(function(e2){
+      throw new Error(e1.message + ' | ' + e2.message);
+    });
+  });
+}
+
+// fetchTimeout: alias compatible
+function fetchTimeout(url, ms){
+  return httpGet(url, ms).then(function(data){
+    return { ok:true, json:function(){ return Promise.resolve(data); }, status:200 };
+  });
+}
+const PRICE_ENGINE = {
+  // history moved to standalone PRICE_HISTORY object above
+
+  // CoinGecko IDs
+  CG: {
+    BTC:'bitcoin',ETH:'ethereum',BNB:'binancecoin',SOL:'solana',
+    XRP:'ripple',ADA:'cardano',AVAX:'avalanche-2',DOGE:'dogecoin',
+    DOT:'polkadot',MATIC:'matic-network',UNI:'uniswap',LINK:'chainlink',
+    AAVE:'aave',MKR:'maker',CRV:'curve-dao-token',COMP:'compound-governance-token',
+    SNX:'havven',SUSHI:'sushi',ATOM:'cosmos',NEAR:'near',FTM:'fantom',
+    ALGO:'algorand',HBAR:'hedera-hashgraph',VET:'vechain',THETA:'theta-token',
+    EOS:'eos',ARB:'arbitrum',OP:'optimism',IMX:'immutable-x',LRC:'loopring',
+    SUI:'sui',APT:'aptos',SEI:'sei-network',INJ:'injective-protocol',
+    TIA:'celestia',JUP:'jupiter-exchange-solana',ENA:'ethena',
+    PYTH:'pyth-network',JTO:'jito-governance-token',
+    FET:'fetch-ai',GRT:'the-graph',RNDR:'render-token',
+    FIL:'filecoin',AR:'arweave',LTC:'litecoin',BCH:'bitcoin-cash',
+    ETC:'ethereum-classic',XLM:'stellar',TRX:'tron',XMR:'monero',
+    ZEC:'zcash',DASH:'dash',AXS:'axie-infinity',SAND:'the-sandbox',
+    MANA:'decentraland',ENJ:'enjincoin',GALA:'gala',SHIB:'shiba-inu',
+    PEPE:'pepe',WIF:'dogwifcoin',CRO:'crypto-com-chain',KAVA:'kava',
+    ROSE:'oasis-network',ONE:'harmony',IOTA:'iota',ZIL:'zilliqa',
+    CHZ:'chiliz',MINA:'mina-protocol',QNT:'quant-network',FLOW:'flow',
+    BAND:'band-protocol',OCEAN:'ocean-protocol',SKL:'skale',
+    STORJ:'storj',HNT:'helium',BONK:'bonk',FLOKI:'floki',
+  },
+
+  // Yahoo Finance tickers
+  YF: {
+    ES:'^GSPC',MES:'^GSPC',NQ:'^NDX',MNQ:'^NDX',SP:'^GSPC',
+    YM:'^DJI',MYM:'^DJI',RTY:'^RUT',M2K:'^RUT',VX:'^VIX',
+    GER40:'^GDAXI',UK100:'^FTSE',FRA40:'^FCHI',ESP35:'^IBEX',
+    ITA40:'FTSEMIB.MI',NIY:'^N225',NKD:'^N225',HSI:'^HSI',
+    BOVESPA:'^BVSP',IPC:'^MXX',SENSEX:'^BSESN',AS51:'^AXJO',
+    GC:'GC=F',MGC:'GC=F',SI:'SI=F',SIL:'SI=F',
+    PL:'PL=F',PA:'PA=F',HG:'HG=F',
+    CL:'CL=F',MCL:'CL=F',BB:'BZ=F',BZ:'BZ=F',
+    NG:'NG=F',RB:'RB=F',HO:'HO=F',
+    XAUUSD:'GC=F',XAGUSD:'SI=F',XPTUSD:'PL=F',XPDUSD:'PA=F',
+  },
+
+  // Market hours (UTC). closed = never update. open 24h = always update.
+  // Format: { open: 'HH:MM', close: 'HH:MM', days: [0-6], tz_offset_h }
+  MARKET_HOURS: {
+    crypto:  { always: true },
+    forex:   { open:'22:00', close:'21:00', days:[0,1,2,3,4], crossDay:true },
+    US:      { open:'13:30', close:'20:00', days:[1,2,3,4,5] },
+    EU:      { open:'07:00', close:'15:30', days:[1,2,3,4,5] },
+    JP:      { open:'00:00', close:'06:00', days:[1,2,3,4,5] },
+    metals:  { open:'23:00', close:'22:00', days:[0,1,2,3,4], crossDay:true },
+    energy:  { open:'23:00', close:'22:00', days:[0,1,2,3,4], crossDay:true },
+  },
+
+  prices: {},
+  lastSave: null,
+  interval: null,
+  online: false,
+
+  // ── CHECK IF MARKET IS OPEN (UTC) ─────────────────────────────
+  isMarketOpen(type){
+    const h = this.MARKET_HOURS[type];
+    if(!h) return true;
+    if(h.always) return true;
+    const now  = new Date();
+    const utcH = now.getUTCHours();
+    const utcM = now.getUTCMinutes();
+    const day  = now.getUTCDay(); // 0=Sun,6=Sat
+    const nowMin = utcH*60 + utcM;
+    if(!h.days.includes(day)) return false;
+    const [oh,om] = h.open.split(':').map(Number);
+    const [ch,cm] = h.close.split(':').map(Number);
+    const openMin = oh*60+om, closeMin = ch*60+cm;
+    if(h.crossDay){
+      // e.g. open 22:00 UTC Sunday → close 21:00 UTC Friday
+      return nowMin >= openMin || nowMin < closeMin;
+    }
+    return nowMin >= openMin && nowMin < closeMin;
+  },
+
+  // ── NEXT OPEN TIME DISPLAY ─────────────────────────────────────
+  nextOpenMsg(type){
+    const h = this.MARKET_HOURS[type];
+    if(!h || h.always) return '';
+    return ` | Abre ${h.open} UTC`;
+  },
+
+  // ── START ─────────────────────────────────────────────────────
+  start(){
+    // Detect if opened from wrong context (Samsung file viewer = content://)
+    var origin = window.location.href || '';
+    var isContentUri = origin.indexOf('content://') === 0;
+    var isFileUri    = origin.indexOf('file://') === 0 || origin.indexOf('file:///') === 0;
+    this.wrongContext = isContentUri;
+
+    if(isContentUri || isFileUri){
+      var banner = document.getElementById('warnBanner');
+      if(banner) banner.style.display = 'block';
+      var dot = document.getElementById('pbDot');
+      var sts = document.getElementById('pbStatus');
+      if(dot) dot.className = 'pb-dot error';
+      if(sts){
+        sts.textContent = isContentUri
+          ? '⚠️  Abre en Chrome — los precios no funcionan desde el visor de Samsung'
+          : '⚠️  Abre en Chrome desde Descargas para precios en vivo';
+        sts.style.color = 'var(--orange)';
+      }
+      this.loadCache();
+      this.applyAll();
+      return; // No fetching from file:// or content://
+    }
+
+    this.loadCache();
+    this.applyAll();
+    setTimeout(()=> this.tick(), 800);
+    // Auto-refresh disabled when opened from file — use button to refresh
+    if(!isFileUri && !isContentUri) this.interval = setInterval(()=> this.tick(), 60000);
+    window.addEventListener('online',  ()=>{ this.online=true;  this.tick(); });
+    window.addEventListener('offline', ()=>{ this.online=false; this.setStatus('offline'); });
+  },
+
+  // ── TICK ──────────────────────────────────────────────────────
+  async tick(){
+    this.online = navigator.onLine;
+    if(!this.online){ this.setStatus('offline'); return; }
+    this.setStatus('loading');
+
+    const tasks = [];
+    tasks.push(this.fetchCrypto());                          // always
+    if(this.isMarketOpen('forex'))   tasks.push(this.fetchForex());
+    if(this.isMarketOpen('metals'))  tasks.push(this.fetchYahoo(['metals']));
+    if(this.isMarketOpen('energy'))  tasks.push(this.fetchYahoo(['energy']));
+    if(this.isMarketOpen('US'))      tasks.push(this.fetchYahoo(['US']));
+    if(this.isMarketOpen('EU'))      tasks.push(this.fetchYahoo(['EU']));
+    if(this.isMarketOpen('JP'))      tasks.push(this.fetchYahoo(['JP']));
+
+    const results = await Promise.allSettled(tasks);
+    const anyOk   = results.some(r => r.status === 'fulfilled');
+    const errors  = results.filter(r => r.status === 'rejected').map(r => r.reason?.message || '?');
+
+    if(anyOk){
+      this.lastSave = new Date();
+      this.saveCache();
+      this.applyAll();
+      this.setStatus('live', errors);
+      // Show next auto-update countdown
+      this.startCountdown();
+    } else {
+      /* suppressed */
+      this.setStatus('error', errors);
+      // Will retry on next scheduled 60s tick
+    }
+  },
+
+  // ── FETCH CRYPTO (CoinGecko — funciona sin CORS) ───────────────
+  async fetchCrypto(){
+    const self = this;
+    // Strategy: try all APIs simultaneously, use first that responds
+    // PRIMARY: Binance REST — most reliable CORS headers globally
+    // SECONDARY: CoinGecko — good coverage
+    // TERTIARY: Kraken — European backup
+    
+    // Crypto symbols to fetch from Binance
+    var topSyms = ['BTC','ETH','BNB','SOL','XRP','ADA','DOGE','AVAX','DOT','MATIC',
+      'UNI','LINK','ATOM','NEAR','FTM','ALGO','LTC','BCH','XLM','TRX',
+      'AXS','SAND','MANA','SHIB','ARB','OP','SUI','APT','INJ','PEPE',
+      'WIF','GRT','FIL','FET','RNDR','BONK','GALA','CHZ','ZEC','DASH'];
+    var binanceOk = false;
+
+    // Method A: Binance individual tickers via JSONP (works from content://)
+    // Binance supports ?callback= parameter
+    try{
+      var btcData = await scriptGet(
+        'https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT', 'callback', 10000
+      );
+      if(btcData && btcData.lastPrice){
+        // Fetch top 10 one by one via JSONP
+        var jsonpSyms = ['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT',
+                         'ADAUSDT','DOGEUSDT','AVAXUSDT','DOTUSDT','LTCUSDT'];
+        var jsonpPromises = jsonpSyms.map(function(sym){
+          return scriptGet('https://api.binance.com/api/v3/ticker/24hr?symbol='+sym,'callback',8000)
+            .then(function(d){
+              var s = sym.replace('USDT','');
+              var price = parseFloat(d.lastPrice);
+              var chg   = parseFloat(d.priceChangePercent);
+              if(price > 0){
+                var prev = self.prices[s] ? self.prices[s].price : price;
+                self.prices[s] = {price:price, change:chg, prev:prev, open:true};
+                if(s==='BTC'){ self.prices['MBT']={price:price,change:chg,prev:prev,open:true}; }
+                if(s==='ETH'){ self.prices['MET']={price:price,change:chg,prev:prev,open:true}; }
+                storeHistory(s, price);
+              }
+            }).catch(function(){});
+        });
+        await Promise.allSettled(jsonpPromises);
+        binanceOk = true;
+        console.log('Binance JSONP OK');
+      }
+    }catch(e){ if(!this._loggedJSONP){ this._loggedJSONP=true; /* suppressed */ } }
+
+    // Method B: Binance batch via XHR/fetch (works when not content://)
+    if(!binanceOk){
+      try{
+        var batchUrl = 'https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22%2C%22ETHUSDT%22%2C%22BNBUSDT%22%2C%22SOLUSDT%22%2C%22XRPUSDT%22%2C%22ADAUSDT%22%2C%22DOGEUSDT%22%2C%22AVAXUSDT%22%2C%22DOTUSDT%22%2C%22LTCUSDT%22%5D';
+        var batchData = await httpGet(batchUrl, 12000);
+        if(batchData && Array.isArray(batchData)){
+          batchData.forEach(function(ticker){
+            var sym = ticker.symbol.replace('USDT','');
+            var price = parseFloat(ticker.lastPrice);
+            var chg   = parseFloat(ticker.priceChangePercent);
+            if(price > 0){
+              var prev = self.prices[sym] ? self.prices[sym].price : price;
+              self.prices[sym] = {price:price, change:chg, prev:prev, open:true};
+              if(sym==='BTC') self.prices['MBT']={price:price,change:chg,prev:prev,open:true};
+              if(sym==='ETH') self.prices['MET']={price:price,change:chg,prev:prev,open:true};
+              storeHistory(sym, price);
+            }
+          });
+          binanceOk = true;
+          console.log('Binance XHR batch OK');
+        }
+      }catch(e){ if(!this._loggedBatch){ this._loggedBatch=true; /* suppressed */ } }
+    }
+
+    // Also try CoinGecko for full coverage (more coins)
+    try{
+      var cgIds = Object.values(self.CG).filter(function(v,i,a){return a.indexOf(v)===i;}).slice(0,50).join(',');
+      var cgUrl = 'https://api.coingecko.com/api/v3/simple/price?ids='+cgIds+'&vs_currencies=usd&include_24hr_change=true';
+      var cgData = await httpGet(cgUrl, 15000);
+      if(cgData && typeof cgData === 'object'){
+        Object.entries(self.CG).forEach(function([localId, cgId]){
+          if(cgData[cgId] && cgData[cgId].usd){
+            const price = cgData[cgId].usd;
+            const change = cgData[cgId].usd_24h_change || 0;
+            const prev = self.prices[localId] ? self.prices[localId].price : price;
+            self.prices[localId] = {price, change, prev, open:true};
+            storeHistory(localId, price);
+          }
+        });
+        binanceOk = true; // count CoinGecko as success
+      }
+    }catch(e){ if(!this._loggedCG){ this._loggedCG=true; /* suppressed */ } }
+
+    if(!binanceOk) throw new Error('All crypto APIs failed');
+    let count = 0;
+    Object.entries(this.CG).forEach(([localId, cgId])=>{
+      if(d[cgId]?.usd){
+        const prev = this.prices[localId]?.price || d[cgId].usd;
+        this.prices[localId] = {
+          price:  d[cgId].usd,
+          change: d[cgId].usd_24h_change || 0,
+          prev, open: true,
+        };
+        if(localId==='BTC') this.prices['MBT'] = {...this.prices['BTC']};
+        if(localId==='ETH') this.prices['MET'] = {...this.prices['ETH']};
+        count++;
+      }
+    });
+    if(count === 0) throw new Error('CoinGecko empty response');
+  },
+
+  // ── FETCH FOREX (exchangerate-api v4 — gratis, sin CORS) ───────
+  async fetchForex(){
+    // Tries 3 free APIs in order
+    const apis = [
+      'https://api.exchangerate-api.com/v4/latest/USD',
+      'https://open.er-api.com/v6/latest/USD',
+      'https://api.frankfurter.app/latest?from=USD',
+      'https://cdn.jsdelivr.net/gh/fawazahmed0/currency-api@1/latest/currencies/usd.json',
+    ];
+    let rates = null;
+    for(var i=0; i<apis.length; i++){
+      try{
+        var d = await httpGet(apis[i], 15000);
+        if(!d) continue;
+        var raw = d.rates || d.conversion_rates || d.usd || {};
+        var normalized = {};
+        Object.keys(raw).forEach(function(k){ normalized[k.toUpperCase()] = raw[k]; });
+        if(Object.keys(normalized).length > 10){ rates = normalized; break; }
+      } catch(e){ continue; }
+    }
+    if(!rates || Object.keys(rates).length < 5) throw new Error('Forex APIs all failed');
+
+    Object.values(ASSETS.forex).forEach(asset=>{
+      const pair = asset.id;
+      if(pair.length < 6) return;
+      const base  = pair.slice(0,3);
+      const quote = pair.slice(3,6);
+      // Skip metal spots (handled by Yahoo)
+      if(['XAU','XAG','XPT','XPD'].includes(base)) return;
+
+      let price = null;
+      if(base==='USD' && rates[quote])        price = rates[quote];
+      else if(quote==='USD' && rates[base])   price = 1/rates[base];
+      else if(rates[base] && rates[quote])    price = rates[quote]/rates[base];
+
+      if(price && price > 0 && isFinite(price)){
+        const prev = this.prices[pair]?.price || price;
+        const chg  = prev>0 ? ((price-prev)/prev)*100 : 0;
+        this.prices[pair] = { price, change: chg, prev, open: true };
+      }
+    });
+  },
+
+  // ── FETCH YAHOO (indices + metals + energy) ─────────────────────
+  // Uses 2 proxies as fallback: allorigins → corsproxy.io
+  async fetchYahoo(categories){
+    // Build ticker list for requested categories
+    const catMap = {
+      US:     ['^GSPC','^NDX','^DJI','^RUT','^VIX'],
+      EU:     ['^GDAXI','^FTSE','^FCHI','^IBEX','FTSEMIB.MI'],
+      JP:     ['^N225','^HSI','^BVSP','^MXX','^BSESN','^AXJO'],
+      metals: ['GC=F','SI=F','PL=F','PA=F','HG=F'],
+      energy: ['CL=F','BZ=F','NG=F','RB=F','HO=F'],
+    };
+    const tickers = categories.flatMap(c => catMap[c] || []);
+    if(tickers.length === 0) return;
+
+    const yfBase = `https://query1.finance.yahoo.com/v8/finance/quote?symbols=${encodeURIComponent(tickers.join(','))}&fields=regularMarketPrice,regularMarketChangePercent,marketState,regularMarketTime,shortName`;
+
+    // Try 3 CORS proxy options
+    const proxies = [
+      'https://api.allorigins.win/get?url=' + encodeURIComponent(yfBase),
+      'https://corsproxy.io/?' + encodeURIComponent(yfBase),
+      'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(yfBase),
+      'https://proxy.cors.sh/' + yfBase,
+      'https://thingproxy.freeboard.io/fetch/' + yfBase,
+    ];
+
+    var quotes = null;
+    for(var pi=0; pi<proxies.length; pi++){
+      try{
+        var raw = await httpGet(proxies[pi], 15000);
+        if(!raw) continue;
+        var txt = raw.contents || raw;
+        var obj = typeof txt === 'string' ? JSON.parse(txt) : txt;
+        var res = (obj && obj.quoteResponse && obj.quoteResponse.result) || [];
+        if(res.length > 0){ quotes = res; break; }
+      } catch(e){ continue; }
+    }
+    if(!quotes || quotes.length === 0) throw new Error(`Yahoo ${categories.join(',')} no data`);
+
+    // Index by symbol
+    const bySymbol = {};
+    quotes.forEach(q=>{ if(q.symbol) bySymbol[q.symbol] = q; });
+
+    // Mirrors: one YF ticker updates multiple local IDs
+    const mirrors = {
+      '^GSPC': ['ES','MES','SP'],
+      '^NDX':  ['NQ','MNQ'],
+      '^DJI':  ['YM','MYM'],
+      '^RUT':  ['RTY','M2K'],
+      'GC=F':  ['GC','MGC','XAUUSD','XAUEUR','XAUGBP','XAUJPY','XAUCHF','XAUAUD','XAUCAD','XAUCNH','XAUSGD','XAUHKD'],
+      'SI=F':  ['SI','SIL','XAGUSD','XAGEUR','XAGGBP','XAGINR'],
+      'PL=F':  ['PL','XPTUSD','XPTEUR'],
+      'PA=F':  ['PA','XPDUSD'],
+      'HG=F':  ['HG','XCUUSD','XCUEUR'],
+      'CL=F':  ['CL','MCL','XWTUSD','XOILUSD','XBRUSD'],
+      'BZ=F':  ['BB','BZ'],
+      'NG=F':  ['NG','MNG','XNGEUR'],
+      'RB=F':  ['RB'],
+      'HO=F':  ['HO'],
+      '^GDAXI':['GER40'],'^FTSE':['UK100'],'^FCHI':['FRA40'],
+      '^IBEX': ['ESP35'],'^N225':['NIY','NKD'],'^HSI':['HSI'],
+      '^BVSP': ['BOVESPA'],'^MXX':['IPC'],'^BSESN':['SENSEX'],
+      '^AXJO': ['AS51'],'^VIX':['VX'],
+    };
+
+    Object.entries(this.YF).forEach(([localId, yfTicker])=>{
+      const q = bySymbol[yfTicker];
+      if(!q?.regularMarketPrice) return;
+      const price  = q.regularMarketPrice;
+      const change = q.regularMarketChangePercent || 0;
+      const isOpen = q.marketState === 'REGULAR';
+      const prev   = this.prices[localId]?.price || price;
+
+      const applyTo = mirrors[yfTicker] || [localId];
+      applyTo.forEach(id=>{
+        this.prices[id] = { price, change, prev, open: isOpen };
+      });
+    });
+  },
+
+  // ── APPLY TO UI ───────────────────────────────────────────────
+  applyAll(){
+    Object.values(ASSETS).flat().forEach(asset=>{
+      const p = this.prices[asset.id];
+      if(p?.price > 0){
+        asset.price  = p.price;
+        asset.change = p.change || 0;
+        asset.open   = p.open !== false;
+        storeHistory(asset.id, p.price);  // store for sparkline
+      }
+    });
+    renderAssets(curCat);
+    if(selAsset){ const p = this.prices[selAsset.id]; if(p) selAsset.price = p.price; }
+    this.updateTickers();
+    calcCalc();
+  },
+
+  // ── TICKER STRIP ──────────────────────────────────────────────
+  updateTickers(){
+    const KEY = [
+      {id:'BTC',lbl:'BTC'},{id:'ETH',lbl:'ETH'},
+      {id:'EURUSD',lbl:'EUR/USD'},{id:'GBPUSD',lbl:'GBP/USD'},
+      {id:'USDJPY',lbl:'USD/JPY'},{id:'USDCOP',lbl:'USD/COP'},
+      {id:'GC',lbl:'ORO'},{id:'CL',lbl:'WTI'},
+      {id:'ES',lbl:'SP500'},{id:'NQ',lbl:'NQ100'},
+    ];
+    const strip = document.getElementById('pbTickers');
+    if(!strip) return;
+    strip.innerHTML = KEY.map(({id,lbl})=>{
+      const p = this.prices[id];
+      if(!p?.price) return '';
+      const chg  = p.change || 0;
+      const sign = chg >= 0 ? '+' : '';
+      const cls  = chg >= 0 ? 'up' : 'dn';
+      const closed = p.open === false;
+      const pStr = p.price > 10000 ? p.price.toLocaleString('en',{maximumFractionDigits:0})
+                 : p.price > 100   ? p.price.toFixed(2)
+                 : p.price > 1     ? p.price.toFixed(4)
+                 :                   p.price.toFixed(6);
+      return `<div class="pb-ticker" title="${closed?'Mercado cerrado':'Mercado abierto'}">
+        <span class="pt">${lbl}</span>
+        <span class="pp" style="color:${closed?'var(--muted)':'var(--cyan)'}">$${pStr}</span>
+        <span class="pc ${closed?'':''+cls}">${closed?'CERRADO':sign+chg.toFixed(2)+'%'}</span>
+      </div>`;
+    }).join('');
+  },
+
+  // ── STATUS BAR ────────────────────────────────────────────────
+  setStatus(state, errors){
+    const dot = document.getElementById('pbDot');
+    const sts = document.getElementById('pbStatus');
+    const tm  = document.getElementById('pbTime');
+    if(!dot) return;
+    dot.className = 'pb-dot ' + state;
+
+    // Build closed markets message
+    const closed = [];
+    if(!this.isMarketOpen('US'))     closed.push('Bolsas USA');
+    if(!this.isMarketOpen('EU'))     closed.push('Europa');
+    if(!this.isMarketOpen('forex'))  closed.push('Forex');
+    if(!this.isMarketOpen('metals')) closed.push('Metales');
+
+    if(state === 'live'){
+      const t = this.lastSave?.toLocaleTimeString() || '';
+      sts.textContent = closed.length
+        ? `Precios actualizados | Cerrado: ${closed.join(', ')}`
+        : 'Todos los mercados abiertos — Precios en vivo';
+      sts.style.color = 'var(--green)';
+      if(tm) tm.textContent = '— ' + t;
+    } else if(state === 'loading'){
+      sts.textContent = 'Actualizando precios...';
+      sts.style.color = 'var(--gold)';
+    } else if(state === 'offline'){
+      const t = this.lastSave?.toLocaleTimeString() || 'nunca';
+      sts.textContent = 'Sin internet — precios guardados del ' + t;
+      sts.style.color = 'var(--muted)';
+    } else if(state === 'error'){
+      sts.textContent = 'Sin datos — verifica tu conexion a internet';
+      sts.style.color = 'var(--red)';
+      if(tm) tm.textContent = '— Reintentando en 60s...';
+    }
+  },
+
+  // ── CACHE ─────────────────────────────────────────────────────
+  saveCache(){
+    try{
+      if(typeof Storage !== 'undefined'){
+        localStorage.setItem('gcv1_px', JSON.stringify(this.prices));
+        localStorage.setItem('gcv1_ts', this.lastSave ? this.lastSave.toISOString() : '');
+      }
+    }catch(e){ /* suppressed */ }
+  },
+  loadCache(){
+    try{
+      if(typeof Storage === 'undefined') return;
+      const raw = localStorage.getItem('gcv1_px');
+      const ts  = localStorage.getItem('gcv1_ts');
+      if(raw) this.prices = JSON.parse(raw);
+      if(ts && ts.length > 0) this.lastSave = new Date(ts);
+      if(Object.keys(this.prices).length > 0){
+        this.applyAll();
+        const dot = document.getElementById('pbDot');
+        const sts = document.getElementById('pbStatus');
+        if(dot) dot.className = 'pb-dot offline';
+        if(sts) sts.textContent = 'Precios del cache — conectando...';
+      }
+    }catch(e){ /* suppressed */ }
+  },
+
+  async updateNow(){ await this.tick(); },
+
+  // Countdown to next auto-update shown in button
+  _cdTimer: null,
+  startCountdown(){
+    if(this._cdTimer) clearInterval(this._cdTimer);
+    let secs = 60;
+    const btn = document.querySelector('.pb-btn');
+    if(!btn) return;
+    this._cdTimer = setInterval(()=>{
+      secs--;
+      if(secs <= 0){
+        clearInterval(this._cdTimer);
+        btn.textContent = '↻ Actualizar Precios';
+      } else {
+        btn.textContent = `↻ Actualizar Precios (${secs}s)`;
+      }
+    }, 1000);
+  },
+};
+
+
+
+// Initialize UI first, then start price engine
+try {
+  init();
+} catch(e) {
+  console.error('Init error:', e);
+  // Show basic UI even if error
+  const grid = document.getElementById('assetGrid');
+  if(grid) grid.innerHTML = '<div style="color:#8B949E;padding:20px;text-align:center">Cargando...</div>';
+}
+
+// Start the price engine
+try {
+  PRICE_ENGINE.start();
+} catch(e) {
+  console.error('Price engine error:', e);
+}
+</script>
+</body>
+</html>
+// ══════════════════════════════════════════════════════════════════
+// BINANCE WEBSOCKET — Crypto en tiempo real (gratis, sin API key)
+// ══════════════════════════════════════════════════════════════════
+const BINANCE_WS = {
+  SYMBOLS: {
+    BTC:'btcusdt',ETH:'ethusdt',BNB:'bnbusdt',SOL:'solusdt',
+    XRP:'xrpusdt',ADA:'adausdt',AVAX:'avaxusdt',DOGE:'dogeusdt',
+    DOT:'dotusdt',MATIC:'maticusdt',UNI:'uniusdt',LINK:'linkusdt',
+    AAVE:'aaveusdt',MKR:'mkrusdt',CRV:'crvusdt',COMP:'compusdt',
+    SNX:'snxusdt',SUSHI:'sushiusdt',ATOM:'atomusdt',NEAR:'nearusdt',
+    FTM:'ftmusdt',ALGO:'algousdt',HBAR:'hbarusdt',VET:'vetusdt',
+    THETA:'thetausdt',EOS:'eosusdt',ARB:'arbusdt',OP:'opusdt',
+    IMX:'imxusdt',LRC:'lrcusdt',SUI:'suiusdt',APT:'aptusdt',
+    SEI:'seiusdt',INJ:'injusdt',TIA:'tiausdt',JUP:'jupusdt',
+    ENA:'enausdt',PYTH:'pythusdt',JTO:'jtousdt',
+    FET:'fetusdt',GRT:'grtusdt',RNDR:'rndrusdt',FIL:'filusdt',
+    AR:'arusdt',LTC:'ltcusdt',BCH:'bchusdt',ETC:'etcusdt',
+    XLM:'xlmusdt',TRX:'trxusdt',XMR:'xmrusdt',ZEC:'zecusdt',
+    DASH:'dashusdt',AXS:'axsusdt',SAND:'sandusdt',MANA:'manausdt',
+    ENJ:'enjusdt',GALA:'galausdt',SHIB:'shibusdt',PEPE:'pepeusdt',
+    WIF:'wifusdt',CRO:'crousdt',KAVA:'kavausdt',ROSE:'roseusdt',
+    ONE:'oneusdt',IOTA:'iotausdt',ZIL:'zilusdt',CHZ:'chzusdt',
+    MINA:'minausdt',FLOW:'flowusdt',BAND:'bandusdt',OCEAN:'oceanusdt',
+    SKL:'sklusdt',STORJ:'storjusdt',HNT:'hntusdt',BONK:'bonkusdt',
+    FLOKI:'flokiusdt',MBT:'btcusdt',MET:'ethusdt',
+  },
+  ws:null,reconnectTimer:null,connected:false,tickCount:0,
+  connect(){
+    if(!navigator.onLine) return;
+    if(PRICE_ENGINE.wrongContext) return; // don't try WS from content://
+    try{
+      const streams=[...new Set(Object.values(this.SYMBOLS))].map(s=>s+'@miniTicker').join('/');
+      this.ws=new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+      this.ws.onopen=()=>{this.connected=true;this.clearRT();this.wsStatus('connected');};
+      this.ws.onmessage=(ev)=>{
+        try{
+          const msg=JSON.parse(ev.data);
+          const data=msg.data||msg;
+          if(!data||!data.s) return;
+          const sym=data.s.toLowerCase();
+          const price=parseFloat(data.c);
+          const open=parseFloat(data.o);
+          const change=open>0?((price-open)/open)*100:0;
+          Object.entries(this.SYMBOLS).forEach(([lid,bs])=>{
+            if(bs===sym){
+              const prev=PRICE_ENGINE.prices[lid]?.price||price;
+              PRICE_ENGINE.prices[lid]={price,change,prev,open:true};
+              storeHistory(lid, price);
+            }
+          });
+          this.tickCount++;
+          if(this.tickCount%3===0) this.applyLive();
+        }catch(e){}
+      };
+      this.ws.onerror=()=>{this.connected=false;this.wsStatus('error');};
+      this.ws.onclose=()=>{this.connected=false;this.wsStatus('reconnecting');this.reconnectTimer=setTimeout(()=>this.connect(),5000);};
+    }catch(e){setTimeout(()=>this.connect(),5000);}
+  },
+  disconnect(){this.clearRT();if(this.ws){this.ws.onclose=null;this.ws.close();this.ws=null;}this.connected=false;},
+  clearRT(){if(this.reconnectTimer){clearTimeout(this.reconnectTimer);this.reconnectTimer=null;}},
+  applyLive(){
+    const grid=document.getElementById('assetGrid');
+    if(grid&&curCat==='crypto'){
+      grid.querySelectorAll('.asset-btn').forEach(btn=>{
+        const oc=btn.getAttribute('onclick')||'';
+        const m=oc.match(/pickAssetDirect\('([^']+)'\)/);
+        if(!m) return;
+        const p=PRICE_ENGINE.prices[m[1]];
+        if(!p) return;
+        const chg=p.change||0,sign=chg>=0?'+':'',cls=chg>=0?'change-up':'change-dn';
+        const prEl=btn.querySelector('.pr');
+        const tvEl=btn.querySelector('.tv');
+        // Update price display (ab-price class in new card)
+        const priceEl = btn.querySelector('.ab-price');
+        const chgEl   = btn.querySelector('.ab-chg');
+        const volEl   = btn.querySelector('.ab-vol');
+        if(priceEl){
+          const ps=p.price>9999?'$'+p.price.toLocaleString('en',{maximumFractionDigits:0}):p.price>99?'$'+p.price.toFixed(2):p.price>1?'$'+p.price.toFixed(4):'$'+p.price.toFixed(6);
+          if(priceEl.textContent!==ps){priceEl.textContent=ps;priceEl.classList.remove('price-flash');void priceEl.offsetWidth;priceEl.classList.add('price-flash');}
+        }
+        if(chgEl){
+          chgEl.className='ab-chg '+(chg>=0?'up':'dn');
+          chgEl.textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
+        }
+        if(volEl) volEl.textContent='Cambio 24h: '+(chg>=0?'+':'')+chg.toFixed(2)+'%';
+        // card color
+        btn.classList.toggle('up-card',chg>=0);
+        btn.classList.toggle('dn-card',chg<0);
+        // Redraw sparkline
+        const cvs=document.getElementById('sp_'+m[1]);
+        if(cvs){ const hist=PRICE_HISTORY[m[1]]||[]; if(hist.length>1) drawSparkline(cvs,hist,m[1]); }
+      });
+    }
+    PRICE_ENGINE.updateTickers();
+    const wc=document.getElementById('wsCount');
+    if(wc) wc.textContent=this.tickCount.toLocaleString()+' ticks';
+  },
+  wsStatus(state){
+    const dot=document.getElementById('pbDot');
+    const sts=document.getElementById('pbStatus');
+    if(!dot||!sts) return;
+    if(state==='connected'){
+      dot.className='pb-dot live';
+      sts.innerHTML='⚡ Crypto tiempo real (Binance) &nbsp;|&nbsp; <span style="color:var(--muted)" id="wsCount">0 ticks</span> &nbsp;|&nbsp; Forex/Indices cada 60s';
+      sts.style.color='var(--green)';
+    }else if(state==='reconnecting'){
+      dot.className='pb-dot loading';
+      sts.textContent='Reconectando a Binance...';
+      sts.style.color='var(--gold)';
+    }else if(state==='error'){
+      dot.className='pb-dot error';
+      sts.textContent='Error WS Binance — reintentando en 5s';
+      sts.style.color='var(--red)';
+    }
+  },
+};
+window.addEventListener('online',()=>{if(!BINANCE_WS.connected) BINANCE_WS.connect();});
+window.addEventListener('offline',()=>BINANCE_WS.disconnect());
+
+
+
+setTimeout(function(){
+  try { BINANCE_WS.connect(); }
+  catch(e){ /* suppressed */ }
+}, 1500);
